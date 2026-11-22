@@ -30,6 +30,7 @@
 
 | 날짜 | 내용 | 영상 | 자료 |
 |---|---|---|---|
+| 2026-11-22 | GPT-6.2 Astra(Codex)에게 프롬프트 한 번으로 시킨 3D 1인칭 슈팅 게임 'NEON HARBOR' — '멋지게' 대신 눈에 보이는 장면을 적은 프롬프트 | [쇼츠](https://youtu.be/frQMnMxUZ-s) | [폴더](2026-11-22_toy-drive-oneshot/) |
 | 2026-11-17 | 가벼운 AI 셋(Claude Haiku 5.5 · GPT-6 Luna · Gemini 4 Hydrogen)에게 같은 프롬프트로 시킨 견적서·거래명세서 프로그램 | [쇼츠](https://youtu.be/be1kddbbh5E) | [폴더](2026-11-17_toy-quote-oneshot/) |
 | 2026-11-16 | 같은 한 줄로 만든 3D 눈 마을, 가격이 다른 AI 5개의 결과 | [쇼츠](https://www.youtube.com/shorts/2tZVgk9__RQ) | [폴더](2026-11-16_toy-snow-village-oneshot/) |
 
