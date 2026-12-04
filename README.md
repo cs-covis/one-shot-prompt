@@ -30,6 +30,7 @@
 
 | 날짜 | 내용 | 영상 | 자료 |
 |---|---|---|---|
+| 2026-12-04 | 제미나이 네온 프롬프트 한 번에 나온 사계절 3D 기차 | [쇼츠](https://youtu.be/MYwpH3d5q_k) | [폴더](2026-12-04_toy-neon-oneshot/) |
 | 2026-11-24 | ai 홈페이지 만들기 손 수정 없이 완성 | [쇼츠](https://youtu.be/D_VE2h0pFto) | [폴더](2026-11-24_toy-homepage-oneshot/) |
 | 2026-11-22 | GPT-6.2 Astra(Codex)에게 프롬프트 한 번으로 시킨 3D 1인칭 슈팅 게임 'NEON HARBOR' — '멋지게' 대신 눈에 보이는 장면을 적은 프롬프트 | [쇼츠](https://youtu.be/frQMnMxUZ-s) | [폴더](2026-11-22_toy-drive-oneshot/) |
 | 2026-11-17 | 가벼운 AI 셋(Claude Haiku 5.5 · GPT-6 Luna · Gemini 4 Hydrogen)에게 같은 프롬프트로 시킨 견적서·거래명세서 프로그램 | [쇼츠](https://youtu.be/be1kddbbh5E) | [폴더](2026-11-17_toy-quote-oneshot/) |
