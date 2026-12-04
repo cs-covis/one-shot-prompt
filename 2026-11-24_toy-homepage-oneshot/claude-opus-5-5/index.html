@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>윤슬재 — 바다가 마당인 한옥</title>
+<meta name="description" content="남해 바닷가의 작은 한옥 스테이, 윤슬재. 방 세 칸, 하루 한 팀.">
+<meta name="theme-color" content="#1c2944">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#22201d;
+    --hanji:#f2ebde;
+    --hanji-deep:#e8decb;
+    --navy:#1c2944;
+    --apricot:#eea47c;
+
+    --f-brush:"Song Myung","Gowun Batang","Nanum Myeongjo","AppleMyungjo","Batang","바탕",serif;
+    --f-serif:"Gowun Batang","Nanum Myeongjo","AppleMyungjo","Batang","바탕",serif;
+    --f-sans:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+
+    --ease:cubic-bezier(.2,.65,.2,1);
+    --pad:clamp(22px,6vw,72px);
+    --paper:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .13  0 0 0 0 .12  0 0 0 0 .11  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--hanji);color:var(--ink);
+    font-family:var(--f-sans);font-size:clamp(15.5px,1.05vw + 11px,17.5px);
+    line-height:1.9;letter-spacing:.02em;word-break:keep-all;overflow-wrap:break-word;
+    overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p{margin:0}
+  a{color:inherit}
+  button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+  ::selection{background:var(--apricot);color:var(--ink)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ───────── 공통: 떠오르며 나타나기 ───────── */
+  .reveal{opacity:0;transform:translate3d(0,28px,0);
+    transition:opacity 1.5s var(--ease),transform 1.7s var(--ease);transition-delay:var(--d,0s)}
+  .reveal.is-in{opacity:1;transform:none}
+  .no-io .reveal{opacity:1;transform:none}
+
+  .eyebrow{display:flex;align-items:center;gap:14px;font-family:var(--f-serif);
+    font-size:.82em;letter-spacing:.32em;color:inherit;opacity:.78}
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--apricot)}
+  .sec-title{font-family:var(--f-serif);font-weight:400;
+    font-size:clamp(30px,5.2vw,52px);line-height:1.35;letter-spacing:.08em;margin-top:18px}
+  .sec-lead{margin-top:22px;max-width:30em;opacity:.82}
+
+  /* ───────── 머리띠 ───────── */
+  .top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+    padding:16px var(--pad);padding-top:max(16px,env(safe-area-inset-top));color:var(--hanji);
+    transition:background-color 1s var(--ease),color 1s var(--ease),box-shadow 1s var(--ease)}
+  .top.is-solid{background:rgba(242,235,222,.86);color:var(--ink);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(34,32,29,.08)}
+  .top__brand{font-family:var(--f-brush);font-size:21px;letter-spacing:.2em;text-decoration:none;
+    opacity:0;transform:translateY(-6px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .top.is-solid .top__brand{opacity:1;transform:none}
+  .top__link{font-size:14px;letter-spacing:.22em;text-decoration:none;padding:6px 0;
+    background:linear-gradient(var(--apricot),var(--apricot)) 0 100%/100% 1px no-repeat}
+
+  /* ───────── 첫 화면 ───────── */
+  .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;
+    background:linear-gradient(to bottom,#111a2f 0%,#1c2944 18%,#2f3a58 31%,#4b5068 41%,#8c7a78 50%,#c48f7a 56%,#e59f7d 61%,#f2b48f 66%,#f6c9a8 69%)}
+  .hero__stars{position:absolute;inset:0 0 40% 0;pointer-events:none}
+  .hero__stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--hanji);
+    opacity:.0;animation:tw 7s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.08}50%{opacity:.7}}
+  .hero__ridges{position:absolute;left:0;right:0;bottom:32%;height:max(42%,31.25vw);pointer-events:none}
+  .ridge{position:absolute;inset:0;width:100%;height:100%;will-change:transform;overflow:visible}
+  .hero__sea{position:absolute;left:0;right:0;bottom:0;height:32%;z-index:5;
+    background:linear-gradient(to bottom,#d59a7e 0%,#9a7c76 6%,#4b5068 26%,#25304c 60%,#182238 100%)}
+  .hero__sea::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(244,214,190,.65)}
+  .hero__sea canvas{position:absolute;inset:0;width:100%;height:100%}
+  .hero__shore{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(28px,6vw,70px);z-index:7;display:block}
+
+  .hero__title{position:absolute;z-index:8;left:50%;top:clamp(76px,11vh,130px);
+    display:flex;flex-direction:row-reverse;align-items:flex-start;gap:clamp(14px,3vw,30px);
+    transform:translateX(-50%);color:var(--hanji);will-change:transform,opacity}
+  .hero__name{writing-mode:vertical-rl;font-family:var(--f-brush);font-weight:400;
+    font-size:min(25vw,12.5vh,150px);line-height:1;letter-spacing:.14em;
+    filter:url(#brush);text-shadow:0 0 18px rgba(17,26,47,.35);
+    animation:inkIn 2.6s var(--ease) .2s both}
+  .hero__sub{writing-mode:vertical-rl;font-family:var(--f-serif);font-size:clamp(14px,1.9vh,17px);
+    letter-spacing:.55em;margin-top:.6em;opacity:.9;animation:fadeUp 2.2s var(--ease) 1.1s both}
+  .hero__seal{display:grid;place-items:center;width:30px;height:30px;margin-top:.3em;border:1.5px solid var(--apricot);
+    color:var(--apricot);font-family:var(--f-serif);font-size:10.5px;line-height:1.05;letter-spacing:0;
+    writing-mode:vertical-rl;text-orientation:upright;animation:fadeUp 2.2s var(--ease) 1.5s both}
+  @keyframes inkIn{from{opacity:0;transform:translateY(18px);letter-spacing:.24em}to{opacity:1;transform:none;letter-spacing:.14em}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:.9;transform:none}}
+  @media (max-width:599px){.hero__place{display:none}}
+  .hero__place{position:absolute;z-index:8;left:var(--pad);bottom:calc(32% + 18px);color:var(--hanji);
+    font-family:var(--f-serif);font-size:12px;letter-spacing:.4em;opacity:.0;animation:fadeUp 2s var(--ease) 2s both}
+  .hero__cue{position:absolute;z-index:8;left:50%;bottom:clamp(54px,9vh,96px);transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--hanji);font-size:11px;letter-spacing:.4em;
+    opacity:0;animation:fadeUp 2s var(--ease) 2.4s both;text-decoration:none}
+  .hero__cue span{padding-left:.4em}
+  .hero__cue i{display:block;width:1px;height:42px;background:linear-gradient(rgba(242,235,222,0),var(--hanji));
+    transform-origin:top;animation:cue 3.6s ease-in-out infinite}
+  @keyframes cue{0%{transform:scaleY(0);opacity:0}40%{opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+  /* ───────── 방 ───────── */
+  .rooms{position:relative;padding:clamp(70px,11vw,150px) var(--pad) clamp(90px,12vw,170px);
+    background:var(--paper),var(--hanji)}
+  .rooms__head{max-width:1180px;margin:0 auto}
+  .rooms__list{max-width:1180px;margin:clamp(56px,8vw,100px) auto 0;display:grid;gap:clamp(64px,9vw,100px)}
+  .room__frame{position:relative;background:var(--hanji-deep);aspect-ratio:4/4.6;
+    display:grid;place-items:center;padding:8% 10%;overflow:hidden}
+  .room__frame::after{content:"";position:absolute;inset:10px;border:1px solid rgba(34,32,29,.12);pointer-events:none}
+  .room__frame svg{width:100%;height:100%;overflow:visible}
+  .room:nth-child(2) .room__frame{margin-left:12%}
+  .room:nth-child(3) .room__frame{margin-right:12%}
+  .room__meta{display:grid;grid-template-columns:auto 1fr;column-gap:18px;margin-top:28px}
+  .room__no{grid-row:span 3;font-family:var(--f-serif);font-size:13px;letter-spacing:.2em;color:var(--ink);
+    writing-mode:vertical-rl;opacity:.55;padding-top:6px;border-left:1px solid var(--apricot);padding-left:10px}
+  .room__name{font-family:var(--f-serif);font-weight:400;font-size:clamp(26px,3vw,32px);letter-spacing:.16em;line-height:1.3}
+  .room__cap{margin-top:6px;font-size:.86em;letter-spacing:.14em;opacity:.62}
+  .room__desc{margin-top:16px;opacity:.86}
+
+  /* 선 그리기 */
+  .draw .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 3.2s var(--ease);transition-delay:calc(var(--d,0s) + var(--l,0s))}
+  .draw .fl{opacity:0;transition:opacity 2.4s var(--ease);transition-delay:calc(var(--d,0s) + var(--l,1.4s))}
+  .draw.is-in .ln{stroke-dashoffset:0}
+  .draw.is-in .fl{opacity:1}
+  .no-io .draw .ln{stroke-dashoffset:0}.no-io .draw .fl{opacity:1}
+
+  /* ───────── 하루의 흐름 ───────── */
+  .day{position:relative;clip-path:inset(0);--t-top:#eee4d5;--t-mid:#f0e7da;--t-bot:#f2ebde;--fg:var(--ink);color:var(--fg);transition:color 1.6s var(--ease)}
+  .day__sky{position:sticky;top:0;height:100vh;overflow:hidden;z-index:0;
+    background:linear-gradient(to bottom,var(--t-top),var(--t-mid) 52%,var(--t-bot))}
+  .day__orb{position:absolute;left:0;top:0;font-size:clamp(40px,6vw,72px);width:1em;height:1em;border-radius:50%;
+    will-change:transform,opacity}
+  .day__sun{background:radial-gradient(circle,#f9dcc6 0 34%,#f2b48f 35% 60%,var(--apricot) 61% 100%);
+    box-shadow:0 0 .9em .3em rgba(238,164,124,.26)}
+  .day__moon{opacity:0;box-shadow:inset -.24em .1em 0 0 var(--hanji),0 0 1.4em .1em rgba(242,235,222,.08)}
+  .day__stars{position:absolute;inset:0;opacity:0}
+  .day__stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--hanji);animation:tw 6s ease-in-out infinite}
+  .day__hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:22vh;display:block}
+  .day__inner{position:relative;z-index:1;margin-top:-100vh;padding:clamp(90px,12vw,160px) var(--pad) 12vh}
+  .day__head{max-width:860px;margin:0 auto}
+  .day__list{list-style:none;margin:clamp(50px,7vw,90px) auto 0;padding:0;max-width:860px;position:relative}
+  .day__list::before{content:"";position:absolute;left:11px;top:14px;bottom:30vh;width:1px;background:currentColor;opacity:.28}
+  .moment{position:relative;min-height:72vh;padding-left:54px;display:grid;align-content:start}
+  .moment:last-child{min-height:56vh}
+  .moment__node{position:absolute;left:5px;top:16px;width:13px;height:13px;border-radius:50%;
+    border:1.5px solid var(--apricot);background:var(--t-top);transition:background-color 1.2s}
+  .moment__time{font-family:var(--f-serif);font-size:clamp(14px,1.4vw,16px);letter-spacing:.3em;opacity:.72}
+  .moment__row{display:flex;align-items:center;gap:18px;margin-top:8px}
+  .moment__title{font-family:var(--f-serif);font-weight:400;font-size:clamp(27px,4vw,40px);letter-spacing:.12em;line-height:1.35}
+  .moment__icon{flex:none;width:clamp(46px,6vw,58px);height:clamp(46px,6vw,58px);color:currentColor;opacity:.85}
+  .moment__text{margin-top:18px;max-width:27em;opacity:.86}
+  .dawn{position:relative;height:clamp(300px,52vh,520px);display:grid;place-items:start center;padding-top:8vh;
+    background:linear-gradient(to bottom,#1c2944 0%,#24304d 22%,#4b5068 50%,#c48f7a 77%,#efd8c3 92%,var(--hanji) 100%);color:var(--hanji)}
+  .dawn p{font-family:var(--f-serif);font-size:clamp(17px,2.2vw,22px);letter-spacing:.34em;opacity:.85;padding-left:.34em}
+
+  /* ───────── 예약 문의 ───────── */
+  .book{padding:clamp(60px,9vw,140px) var(--pad) clamp(90px,12vw,170px);background:var(--paper),var(--hanji)}
+  .book__wrap{max-width:1120px;margin:0 auto;display:grid;gap:clamp(48px,7vw,110px)}
+  .book__info{list-style:none;padding:0;margin:36px 0 0;display:grid;gap:12px;font-size:.92em}
+  .book__info li{display:flex;gap:18px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid rgba(34,32,29,.12)}
+  .book__info b{font-weight:400;font-family:var(--f-serif);min-width:4.5em;letter-spacing:.18em;opacity:.6}
+  .book__panel{position:relative}
+  .form{display:grid;gap:34px;transition:opacity 1.1s var(--ease),transform 1.3s var(--ease)}
+  .form.is-leaving{opacity:0;transform:translateY(-14px);pointer-events:none}
+  .form__row{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .field{display:grid;gap:8px;min-width:0}
+  .field label,.field .lbl{font-family:var(--f-serif);font-size:.86em;letter-spacing:.24em;opacity:.7}
+  .field input,.field textarea{width:100%;min-width:0;background:transparent;border:0;border-bottom:1px solid rgba(34,32,29,.35);
+    border-radius:0;padding:10px 0 12px;font-size:1.02em;outline:none;-webkit-appearance:none;appearance:none;
+    transition:border-color .8s var(--ease)}
+  .field input[type=date]{min-height:48px;color-scheme:light}
+  .field input::placeholder,.field textarea::placeholder{color:rgba(34,32,29,.38)}
+  .field textarea{resize:vertical;min-height:96px;line-height:1.8}
+  .field input:focus,.field textarea:focus{border-bottom-color:var(--apricot);box-shadow:0 1px 0 var(--apricot)}
+  .field.has-err input{border-bottom-color:#b4664a}
+  .field .err{min-height:1.2em;font-size:.8em;color:#a55a3f;letter-spacing:.06em;opacity:0;transform:translateY(-4px);
+    transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .field.has-err .err{opacity:1;transform:none}
+  .stepper{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(34,32,29,.35);height:48px}
+  .stepper button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%;
+    transition:background-color .6s var(--ease)}
+  .stepper button:hover{background:rgba(238,164,124,.2)}
+  .stepper button:disabled{opacity:.25;cursor:default;background:none}
+  .stepper button:focus-visible,.submit:focus-visible,.again:focus-visible,.top__link:focus-visible{outline:1.5px solid var(--apricot);outline-offset:3px}
+  .stepper output{font-family:var(--f-serif);font-size:1.15em;letter-spacing:.1em}
+  .submit{justify-self:start;display:inline-flex;align-items:center;gap:22px;border:0;background:var(--ink);color:var(--hanji);
+    padding:18px 30px 18px 34px;cursor:pointer;letter-spacing:.3em;font-family:var(--f-serif);
+    transition:background-color .9s var(--ease),gap .9s var(--ease)}
+  .submit svg{width:34px;height:10px}
+  .submit:hover{background:#34302b;gap:30px}
+  .submit:hover svg path{stroke:var(--apricot)}
+  .done{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:16px;
+    opacity:0;transform:translateY(22px);pointer-events:none;
+    transition:opacity 1.6s var(--ease) .5s,transform 1.8s var(--ease) .5s}
+  .done.is-on{opacity:1;transform:none;pointer-events:auto}
+  .done svg{width:88px;height:88px;margin-bottom:10px}
+  .done .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s var(--ease) .9s}
+  .done.is-on .ln{stroke-dashoffset:0}
+  .done h3{font-family:var(--f-serif);font-weight:400;font-size:clamp(26px,3.4vw,34px);letter-spacing:.12em;line-height:1.4}
+  .done p{opacity:.82;max-width:26em}
+  .done .sum{font-family:var(--f-serif);letter-spacing:.1em;padding:10px 0;border-top:1px solid rgba(34,32,29,.15);border-bottom:1px solid rgba(34,32,29,.15)}
+  .again{margin-top:8px;border:0;background:none;padding:6px 0;cursor:pointer;font-size:.9em;letter-spacing:.2em;
+    background:linear-gradient(var(--apricot),var(--apricot)) 0 100%/100% 1px no-repeat}
+
+  /* ───────── 밤하늘 / 오시는 길 ───────── */
+  .night{position:relative;min-height:78vh;min-height:78svh;background:linear-gradient(to bottom,#0c1220 0%,#141d33 55%,var(--navy) 100%);
+    color:var(--hanji);display:grid;align-content:center;justify-items:center;text-align:center;
+    padding:clamp(140px,18vh,200px) var(--pad) clamp(110px,16vh,170px);overflow:hidden}
+  .night canvas{position:absolute;inset:0;width:100%;height:100%}
+  .night__edge{position:absolute;left:0;right:0;top:-1px;width:100%;height:clamp(40px,7vw,90px);display:block}
+  .night__hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(70px,14vw,170px);display:block}
+  .night__inner{position:relative;z-index:2}
+  .night__name{font-family:var(--f-brush);font-weight:400;font-size:clamp(40px,7vw,64px);letter-spacing:.3em;padding-left:.3em;line-height:1.2;filter:url(#brush)}
+  .night__way{margin-top:26px;font-size:.95em;letter-spacing:.08em;opacity:.86;max-width:34em}
+  .night__way b{font-weight:400;color:var(--apricot);font-family:var(--f-serif);letter-spacing:.24em;margin-right:12px}
+  .night__small{margin-top:30px;font-size:12px;letter-spacing:.24em;opacity:.45}
+
+  /* ───────── 넓은 화면 ───────── */
+  @media (min-width:760px){
+    .rooms__list{grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,60px);align-items:start}
+    .room:nth-child(2){margin-top:110px}
+    .room:nth-child(3){margin-top:44px}
+    .room:nth-child(2) .room__frame,.room:nth-child(3) .room__frame{margin:0}
+    .rooms__head{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:40px}
+    .rooms__head .sec-lead{justify-self:end;margin-bottom:8px}
+    .day__list::before{left:50%}
+    .moment{padding-left:0;display:grid;grid-template-columns:1fr 1fr;column-gap:96px}
+    .moment__node{left:calc(50% - 6px)}
+    .moment__time{grid-column:1;text-align:right;font-size:clamp(28px,3.4vw,44px);letter-spacing:.16em;line-height:1.2;padding-top:4px}
+    .moment__body{grid-column:2;grid-row:1}
+    .moment__row{margin-top:0}
+    .book__wrap{grid-template-columns:5fr 6fr;align-items:start}
+    .book__intro{position:sticky;top:120px}
+  }
+  @media (max-width:759px){
+    .moment__body{margin-top:2px}
+    .day__list::before{bottom:20vh}
+  }
+  @media (max-width:420px){
+    .form__row{grid-template-columns:1fr;gap:34px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.4s!important}
+    .reveal{transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- 붓 질감 필터 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035 .06" numOctaves="2" seed="7" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rough-near" x="-2%" y="-10%" width="104%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".018 .09" numOctaves="3" seed="3" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".35"/>
+    </filter>
+    <filter id="rough-mid" x="-2%" y="-10%" width="104%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".014 .07" numOctaves="3" seed="11" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.3"/>
+    </filter>
+    <filter id="rough-far" x="-2%" y="-10%" width="104%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".01 .05" numOctaves="2" seed="5" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3.2"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <a class="top__brand" href="#hero" aria-label="윤슬재 처음으로">윤슬재</a>
+  <a class="top__link" href="#book">예약 문의</a>
+</header>
+
+<main>
+  <!-- 첫 화면 -->
+  <section class="hero" id="hero" aria-label="윤슬재 첫 화면">
+    <div class="hero__stars" id="heroStars" aria-hidden="true"></div>
+
+    <div class="hero__ridges" aria-hidden="true">
+      <svg class="ridge" id="ridgeFar" data-speed=".52" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <radialGradient id="sunGlow">
+            <stop offset="0" stop-color="#fbe3cf" stop-opacity=".9"/>
+            <stop offset=".25" stop-color="#f4c3a0" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#eea47c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#424a66" stop-opacity=".92"/>
+            <stop offset=".5" stop-color="#6f7286" stop-opacity=".62"/>
+            <stop offset="1" stop-color="#e0a080" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <circle cx="990" cy="330" r="240" fill="url(#sunGlow)"/>
+        <circle id="sun" cx="990" cy="322" r="38" fill="#fbe0c9"/>
+        <g filter="url(#rough-far)"><path id="pFar" fill="url(#gFar)"/></g>
+      </svg>
+      <svg class="ridge" id="ridgeMid" data-speed=".34" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#262b3e" stop-opacity=".93"/>
+            <stop offset=".5" stop-color="#454c66" stop-opacity=".66"/>
+            <stop offset="1" stop-color="#c48f7a" stop-opacity=".1"/>
+          </linearGradient>
+        </defs>
+        <g filter="url(#rough-mid)">
+          <path id="pMid" fill="url(#gMid)"/>
+          <path id="sMid" fill="none" stroke="#1d2131" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <svg class="ridge" id="ridgeNear" data-speed=".18" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a1918" stop-opacity=".97"/>
+            <stop offset=".6" stop-color="#22201d" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#2b3146" stop-opacity=".88"/>
+          </linearGradient>
+        </defs>
+        <g id="hanok"></g>
+        <g filter="url(#rough-near)">
+          <path id="pNear" fill="url(#gNear)"/>
+          <path id="sNear" fill="none" stroke="#0e0d0c" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hero__sea" id="sea" aria-hidden="true"><canvas id="glint"></canvas></div>
+
+    <div class="hero__title" id="heroTitle">
+      <h1 class="hero__name">윤슬재</h1>
+      <div>
+        <p class="hero__sub">바다가 마당인 한옥</p>
+      </div>
+      <span class="hero__seal" aria-hidden="true">남해</span>
+    </div>
+    <p class="hero__place" aria-hidden="true">경남 남해 · 한옥 스테이</p>
+    <a class="hero__cue" href="#rooms" aria-label="아래로 내려 보기"><span>내려 보기</span><i></i></a>
+
+    <svg class="hero__shore" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 46 C120 30 230 52 360 40 S600 22 740 36 S990 58 1120 40 S1340 26 1440 38 V70 H0 Z" fill="#f2ebde" opacity=".35"/>
+      <path d="M0 56 C150 44 260 62 410 52 S660 38 800 50 S1060 66 1200 52 S1380 44 1440 50 V70 H0 Z" fill="#f2ebde"/>
+    </svg>
+  </section>
+
+  <!-- 방 -->
+  <section class="rooms" id="rooms" aria-labelledby="roomsTitle">
+    <div class="rooms__head">
+      <div>
+        <p class="eyebrow reveal">머무는 곳</p>
+        <h2 class="sec-title reveal" id="roomsTitle" style="--d:.15s">창마다 다른 풍경,<br>세 칸의 방</h2>
+      </div>
+      <p class="sec-lead reveal" style="--d:.3s">윤슬재에는 방이 셋뿐입니다. 방마다 창이 하나씩 나 있고, 그 창마다 서로 다른 풍경이 걸려 있어요. 하루에 한 팀만 모십니다.</p>
+    </div>
+
+    <div class="rooms__list">
+      <!-- 달채 -->
+      <article class="room">
+        <div class="room__frame reveal draw">
+          <svg viewBox="0 0 240 300" role="img" aria-label="둥근 창 너머로 달이 뜬 밤바다">
+            <defs><clipPath id="cMoon"><circle cx="120" cy="140" r="86"/></clipPath></defs>
+            <circle class="fl" cx="120" cy="140" r="86" fill="#1c2944" style="--l:.2s"/>
+            <g clip-path="url(#cMoon)">
+              <circle class="fl" cx="152" cy="98" r="17" fill="#eea47c" style="--l:1.6s"/>
+              <circle class="fl" cx="152" cy="98" r="30" fill="#eea47c" fill-opacity=".14" style="--l:1.9s"/>
+              <path class="ln" pathLength="1" d="M30 176 C58 160 74 150 96 156 C114 161 124 146 144 150 C164 154 186 166 214 168" fill="none" stroke="#f2ebde" stroke-width="1.3" style="--l:.6s"/>
+              <path class="ln" pathLength="1" d="M136 186 H168 M142 196 H162 M146 206 H158 M149 216 H155" fill="none" stroke="#eea47c" stroke-width="1.4" stroke-linecap="round" style="--l:1.8s"/>
+              <path class="ln" pathLength="1" d="M48 194 H96 M60 208 H90 M178 200 H206" fill="none" stroke="#f2ebde" stroke-opacity=".5" stroke-width="1" stroke-linecap="round" style="--l:2s"/>
+            </g>
+            <circle class="ln" pathLength="1" cx="120" cy="140" r="95" fill="none" stroke="#22201d" stroke-width="3"/>
+            <circle class="ln" pathLength="1" cx="120" cy="140" r="86" fill="none" stroke="#22201d" stroke-width="1" style="--l:.3s"/>
+            <path class="ln" pathLength="1" d="M18 64 C40 52 60 56 82 44 M44 56 C50 46 58 42 66 40 M60 52 C70 58 78 58 86 56" fill="none" stroke="#22201d" stroke-width="1.6" stroke-linecap="round" style="--l:1.2s"/>
+            <path class="ln" pathLength="1" d="M20 262 H220 M34 274 H206" fill="none" stroke="#22201d" stroke-width="1.2" style="--l:.8s"/>
+          </svg>
+        </div>
+        <div class="room__meta reveal" style="--d:.2s">
+          <span class="room__no" aria-hidden="true">첫째 방</span>
+          <h3 class="room__name">달채</h3>
+          <p class="room__cap">두 사람 · 온돌 · 둥근 창</p>
+          <p class="room__desc">둥근 창으로 달이 먼저 들어와 앉는 방. 불을 끄면 달빛만으로도 책장이 넘어갑니다.</p>
+        </div>
+      </article>
+
+      <!-- 동백채 -->
+      <article class="room">
+        <div class="room__frame reveal draw" style="--d:.15s">
+          <svg viewBox="0 0 240 300" role="img" aria-label="띠살 창살 사이로 보이는 동백 가지">
+            <rect class="ln" pathLength="1" x="30" y="22" width="180" height="246" fill="none" stroke="#22201d" stroke-width="3"/>
+            <rect class="ln" pathLength="1" x="54" y="66" width="132" height="158" fill="none" stroke="#22201d" stroke-width="1.2" style="--l:.3s"/>
+            <path class="ln" pathLength="1" d="M30 36 H210 M30 48 H210 M30 58 H210 M30 232 H210 M30 244 H210 M30 256 H210" fill="none" stroke="#22201d" stroke-width=".9" style="--l:.5s"/>
+            <path class="ln" pathLength="1" d="M38 66 V224 M46 66 V224 M194 66 V224 M202 66 V224" fill="none" stroke="#22201d" stroke-width=".9" style="--l:.6s"/>
+            <path class="ln" pathLength="1" d="M186 206 C160 188 150 160 128 146 C108 134 92 128 70 104 M140 156 C150 140 164 132 180 126 M104 132 C100 116 92 104 84 92" fill="none" stroke="#22201d" stroke-width="1.8" stroke-linecap="round" style="--l:1s"/>
+            <path class="ln" pathLength="1" d="M150 140 C160 128 176 130 178 136 C170 146 158 146 150 140 Z M92 118 C82 106 88 94 96 94 C100 104 100 112 92 118 Z M120 140 C106 144 98 136 98 130 C108 128 116 132 120 140 Z M166 170 C176 160 190 164 190 170 C182 178 172 176 166 170 Z" fill="none" stroke="#22201d" stroke-width="1.2" style="--l:1.6s"/>
+            <g class="fl" style="--l:2.2s">
+              <circle cx="128" cy="146" r="11" fill="#eea47c"/>
+              <circle cx="128" cy="146" r="3" fill="#22201d" opacity=".75"/>
+              <circle cx="78" cy="102" r="9" fill="#eea47c"/>
+              <circle cx="78" cy="102" r="2.4" fill="#22201d" opacity=".75"/>
+              <ellipse cx="182" cy="126" rx="4.5" ry="6" fill="#eea47c" transform="rotate(30 182 126)"/>
+              <ellipse cx="96" cy="262" rx="5" ry="3" fill="#eea47c" opacity=".9" transform="rotate(-18 96 262)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="room__meta reveal" style="--d:.35s">
+          <span class="room__no" aria-hidden="true">둘째 방</span>
+          <h3 class="room__name">동백채</h3>
+          <p class="room__cap">두세 사람 · 툇마루 · 띠살 창</p>
+          <p class="room__desc">창살 너머로 동백이 고개를 내미는 방. 겨울이면 툇마루 끝에 붉은 꽃잎이 내려앉아요.</p>
+        </div>
+      </article>
+
+      <!-- 물빛채 -->
+      <article class="room">
+        <div class="room__frame reveal draw" style="--d:.3s">
+          <svg viewBox="0 0 240 300" role="img" aria-label="미닫이문 너머로 펼쳐진 수평선과 해">
+            <path class="fl" d="M151 140 A14 14 0 0 1 179 140 Z" fill="#eea47c" style="--l:1.7s"/>
+            <path class="ln" pathLength="1" d="M16 140 H224" fill="none" stroke="#22201d" stroke-width="1.3" style="--l:.6s"/>
+            <path class="ln" pathLength="1" d="M22 140 C34 126 46 122 58 128 C66 120 76 122 86 140" fill="none" stroke="#22201d" stroke-width="1.3" style="--l:1s"/>
+            <path class="ln" pathLength="1" d="M156 152 H174 M150 162 H180 M158 172 H172 M146 184 H184 M160 196 H170" fill="none" stroke="#eea47c" stroke-width="1.5" stroke-linecap="round" style="--l:1.9s"/>
+            <path class="ln" pathLength="1" d="M28 160 H74 M96 166 H128 M40 180 H70 M196 158 H218 M90 196 H138 M30 212 H58 M190 186 H214" fill="none" stroke="#22201d" stroke-opacity=".55" stroke-width="1" stroke-linecap="round" style="--l:1.4s"/>
+            <path class="ln" pathLength="1" d="M76 86 Q82 80 88 86 Q94 80 100 86 M108 70 Q112 66 116 70 Q120 66 124 70" fill="none" stroke="#22201d" stroke-width="1.2" stroke-linecap="round" style="--l:2.1s"/>
+            <rect class="ln" pathLength="1" x="12" y="40" width="216" height="196" fill="none" stroke="#22201d" stroke-width="3"/>
+            <path class="ln" pathLength="1" d="M120 40 V236 M12 52 H228" fill="none" stroke="#22201d" stroke-width="1.6" style="--l:.3s"/>
+            <path class="ln" pathLength="1" d="M12 236 L0 290 M228 236 L240 290 M8 254 H232 M4 272 H236 M60 236 L52 290 M120 236 V290 M180 236 L188 290" fill="none" stroke="#22201d" stroke-width="1" style="--l:.8s"/>
+          </svg>
+        </div>
+        <div class="room__meta reveal" style="--d:.5s">
+          <span class="room__no" aria-hidden="true">셋째 방</span>
+          <h3 class="room__name">물빛채</h3>
+          <p class="room__cap">네 사람 · 대청 · 넓은 미닫이</p>
+          <p class="room__desc">미닫이를 열면 수평선이 방 안까지 들어오는 가장 넓은 방. 누운 채로 해 뜨는 걸 봅니다.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 하루의 흐름 -->
+  <section class="day" id="day" aria-labelledby="dayTitle">
+    <div class="day__sky" aria-hidden="true">
+      <div class="day__stars" id="dayStars"></div>
+      <div class="day__orb day__sun" id="daySun"></div>
+      <div class="day__orb day__moon" id="dayMoon"></div>
+      <svg class="day__hills" viewBox="0 0 1440 200" preserveAspectRatio="none">
+        <path d="M0 120 C120 90 220 70 340 96 S560 60 700 92 S960 120 1100 84 S1340 76 1440 100 V200 H0 Z" fill="#22201d" opacity=".1"/>
+        <path d="M0 160 C160 140 300 150 460 146 S760 130 920 150 S1240 160 1440 144 V200 H0 Z" fill="#22201d" opacity=".14"/>
+      </svg>
+    </div>
+
+    <div class="day__inner">
+      <div class="day__head">
+        <p class="eyebrow reveal">하루의 흐름</p>
+        <h2 class="sec-title reveal" id="dayTitle" style="--d:.15s">해를 따라 천천히</h2>
+        <p class="sec-lead reveal" style="--d:.3s">시계를 보지 않아도 되는 하루. 아침 찻물이 끓는 소리부터 마당에 별이 내려앉을 때까지, 윤슬재의 시간은 하늘빛을 따라 흘러갑니다.</p>
+      </div>
+
+      <ol class="day__list">
+        <li class="moment">
+          <span class="moment__node" aria-hidden="true"></span>
+          <p class="moment__time reveal">아침 일곱 시</p>
+          <div class="moment__body">
+            <div class="moment__row reveal" style="--d:.12s">
+              <svg class="moment__icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 32 H52 C52 43 44 50 32 50 C20 50 12 43 12 32 Z"/><path d="M22 55 H42"/>
+                <path d="M27 26 C23 21 31 18 27 12" stroke="#eea47c"/><path d="M37 26 C33 21 41 18 37 12" stroke="#eea47c"/>
+              </svg>
+              <h3 class="moment__title">아침 차</h3>
+            </div>
+            <p class="moment__text reveal" style="--d:.24s">동이 트면 마루 끝에 찻상을 놓아 드려요. 남해에서 자란 녹차 한 잔을 쥐고, 바다가 천천히 밝아 오는 걸 지켜보세요.</p>
+          </div>
+        </li>
+        <li class="moment">
+          <span class="moment__node" aria-hidden="true"></span>
+          <p class="moment__time reveal">오전 열 시</p>
+          <div class="moment__body">
+            <div class="moment__row reveal" style="--d:.12s">
+              <svg class="moment__icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 40 C12 36 18 36 24 40 S36 44 42 40 S54 36 58 40"/><path d="M10 49 C16 45 22 45 28 49 S40 53 46 49 S56 46 60 48"/>
+                <ellipse cx="24" cy="22" rx="3" ry="5" transform="rotate(-14 24 22)" stroke="#eea47c"/><ellipse cx="36" cy="14" rx="3" ry="5" transform="rotate(-14 36 14)" stroke="#eea47c"/>
+              </svg>
+              <h3 class="moment__title">바다 산책</h3>
+            </div>
+            <p class="moment__text reveal" style="--d:.24s">대문을 나서면 몽돌 해변까지 걸어서 삼 분. 물이 빠지는 시간이면 갯바위 사이로 작은 게들이 숨바꼭질을 합니다.</p>
+          </div>
+        </li>
+        <li class="moment">
+          <span class="moment__node" aria-hidden="true"></span>
+          <p class="moment__time reveal">저녁 여섯 시 반</p>
+          <div class="moment__body">
+            <div class="moment__row reveal" style="--d:.12s">
+              <svg class="moment__icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 22 C10 25 14 24 18 22 Q32 14 46 22 C50 24 54 25 59 22"/><path d="M16 24 V52 M48 24 V52 M8 52 H56 M12 44 H52"/>
+                <path d="M32 19 V27" /><rect x="28.5" y="27" width="7" height="9" rx="1.5" stroke="#eea47c"/>
+              </svg>
+              <h3 class="moment__title">마루에서 저녁</h3>
+            </div>
+            <p class="moment__text reveal" style="--d:.24s">해가 기울면 마루에 저녁상을 차립니다. 그날 아침 들어온 생선과 텃밭 나물, 그리고 상 너머로 번지는 노을 한 접시.</p>
+          </div>
+        </li>
+        <li class="moment">
+          <span class="moment__node" aria-hidden="true"></span>
+          <p class="moment__time reveal">밤 아홉 시</p>
+          <div class="moment__body">
+            <div class="moment__row reveal" style="--d:.12s">
+              <svg class="moment__icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M40 12 A16 16 0 1 0 52 40 A13 13 0 1 1 40 12 Z"/>
+                <path d="M14 14 V22 M10 18 H18 M52 50 V56 M49 53 H55 M22 50 V54 M20 52 H24" stroke="#eea47c"/>
+              </svg>
+              <h3 class="moment__title">별 보기</h3>
+            </div>
+            <p class="moment__text reveal" style="--d:.24s">마당 불을 끄면 별이 쏟아집니다. 평상에 누워 파도 소리를 세다 보면, 어느새 잠이 먼저 찾아와요.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="dawn" aria-hidden="true"><p class="reveal">그리고 다시, 아침</p></div>
+
+  <!-- 예약 문의 -->
+  <section class="book" id="book" aria-labelledby="bookTitle">
+    <div class="book__wrap">
+      <div class="book__intro">
+        <p class="eyebrow reveal">예약 문의</p>
+        <h2 class="sec-title reveal" id="bookTitle" style="--d:.15s">머무르실 날을<br>알려 주세요</h2>
+        <p class="sec-lead reveal" style="--d:.3s">남겨 주시면 하루 안에 주인이 직접 연락드려요. 빈 날짜와 방은 그때 함께 맞춰 볼게요.</p>
+        <ul class="book__info reveal" style="--d:.45s">
+          <li><b>입실</b>오후 세 시</li>
+          <li><b>퇴실</b>오전 열한 시</li>
+          <li><b>포함</b>아침 차와 저녁상</li>
+        </ul>
+      </div>
+
+      <div class="book__panel reveal" style="--d:.2s">
+        <form class="form" id="form" novalidate>
+          <div class="form__row">
+            <div class="field" data-f="in">
+              <label for="fIn">오는 날</label>
+              <input id="fIn" name="checkin" type="date" required>
+              <span class="err" aria-live="polite"></span>
+            </div>
+            <div class="field" data-f="out">
+              <label for="fOut">떠나는 날</label>
+              <input id="fOut" name="checkout" type="date" required>
+              <span class="err" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <span class="lbl" id="lblPeople">인원</span>
+              <div class="stepper" role="group" aria-labelledby="lblPeople">
+                <button type="button" id="minus" aria-label="한 명 줄이기">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7 H12" stroke="currentColor" stroke-width="1.4"/></svg>
+                </button>
+                <output id="people" aria-live="polite">2 명</output>
+                <button type="button" id="plus" aria-label="한 명 늘리기">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7 H12 M7 2 V12" stroke="currentColor" stroke-width="1.4"/></svg>
+                </button>
+              </div>
+              <span class="err"></span>
+            </div>
+            <div class="field" data-f="name">
+              <label for="fName">이름</label>
+              <input id="fName" name="name" type="text" autocomplete="name" placeholder="성함을 적어 주세요" required>
+              <span class="err" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fMsg">남기실 말 <span style="opacity:.6">(선택)</span></label>
+            <textarea id="fMsg" name="message" rows="3" placeholder="연락받으실 번호나 궁금한 점을 남겨 주세요"></textarea>
+          </div>
+          <button class="submit" type="submit">문의 보내기
+            <svg viewBox="0 0 34 10" aria-hidden="true"><path d="M0 5 H32 M27 1 L32 5 L27 9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+        </form>
+
+        <div class="done" id="done" role="status" aria-live="polite">
+          <svg viewBox="0 0 88 88" aria-hidden="true">
+            <path class="ln" pathLength="1" d="M44 8 C66 7 81 24 80 45 C79 66 62 81 42 80 C22 79 8 64 9 43 C10 26 22 13 38 9" fill="none" stroke="#22201d" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="44" cy="44" r="5" fill="#eea47c"/>
+          </svg>
+          <h3>문의가 접수되었어요</h3>
+          <p class="sum" id="doneSum"></p>
+          <p id="doneMsg">하루 안에 연락드릴게요. 그동안 바다는 그 자리에서 기다리고 있을게요.</p>
+          <button type="button" class="again" id="again">다시 쓰기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 밤하늘 / 오시는 길 -->
+<footer class="night" id="night">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <svg class="night__edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0 H1440 V40 C1300 66 1180 30 1020 48 S720 80 560 54 S220 30 0 58 Z" fill="#f2ebde"/>
+  </svg>
+  <svg class="night__hills" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 110 C90 84 170 60 260 78 C340 94 400 52 500 60 C610 70 660 104 760 96 C880 86 940 46 1060 56 C1180 66 1260 98 1440 80 V170 H0 Z" fill="#0b101c" opacity=".8"/>
+    <path d="M0 150 C200 132 360 140 560 138 S980 126 1180 140 S1380 146 1440 140 V170 H0 Z" fill="#080c16"/>
+    <circle cx="1046" cy="122" r="2.4" fill="#eea47c" opacity=".9"/>
+  </svg>
+  <div class="night__inner">
+    <p class="night__name reveal">윤슬재</p>
+    <p class="night__way reveal" style="--d:.2s"><b>오시는 길</b>경남 남해군 남면, 남해대교를 건너 바닷길을 따라 사십 분 — 마을 끝 돌담집입니다.</p>
+    <p class="night__small reveal" style="--d:.4s">하루 한 팀 · 바다가 마당인 한옥 · 2026</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ───── 결정적 난수 + 1차원 잡음 ───── */
+  function rng(seed) {
+    return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function noise(seed) {
+    const r = rng(seed), v = Array.from({ length: 256 }, r);
+    return x => { const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f);
+      return v[i & 255] * (1 - t) + v[(i + 1) & 255] * t; };
+  }
+
+  /* ───── 산 능선 세 겹 ───── */
+  const SUN_X = 990;
+  function ridge(o) {
+    const n = noise(o.seed), pts = [];
+    for (let x = -20; x <= 1620; x += 5) {
+      let h = 0, a = 1, f = o.freq, s = 0;
+      for (let k = 0; k < 5; k++) { h += a * n(x * f + k * 31.7); s += a; a *= .5; f *= 2.15; }
+      h /= s;
+      const bumps = o.peaks.reduce((acc, [px, ph, pw]) => acc + ph * Math.exp(-(((x - px) / pw) ** 2)), 0);
+      let y = o.base - o.amp * (h * .55 + bumps);
+      y += (o.dip || 0) * Math.exp(-(((x - SUN_X) / 190) ** 2));
+      if (o.flat) { const [a1, b1, lv] = o.flat; const w = Math.exp(-(((x - (a1 + b1) / 2) / ((b1 - a1) / 1.6)) ** 4)); y = y * (1 - w) + lv * w; }
+      pts.push([x, Math.min(y, 498)]);
+    }
+    return pts;
+  }
+  const toLine = p => p.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1].toFixed(1)).join(' ');
+  const toFill = p => toLine(p) + ' L1620 520 L-20 520 Z';
+
+  const far = ridge({ seed: 4, base: 335, amp: 200, freq: .0042, dip: 70, peaks: [[560, .95, 210], [1260, .8, 250], [180, .5, 200]] });
+  const mid = ridge({ seed: 9, base: 418, amp: 140, freq: .005, dip: 48, peaks: [[380, .6, 160], [760, .5, 140], [1400, .75, 200]] });
+  const near = ridge({ seed: 21, base: 474, amp: 96, freq: .0065, peaks: [[60, .95, 170], [1150, .7, 150], [1540, .6, 150], [430, .4, 110]], flat: [630, 790, 452] });
+
+  $('#pFar').setAttribute('d', toFill(far));
+  $('#pMid').setAttribute('d', toFill(mid));
+  $('#pNear').setAttribute('d', toFill(near));
+  // 마른 붓이 지나간 듯 끊기는 능선 선
+  const dry = (seed) => { const r = rng(seed); return Array.from({ length: 40 }, (_, i) => Math.round(i % 2 ? 2 + r() * 9 : 30 + r() * 120)).join(' '); };
+  const sMid = $('#sMid'); sMid.setAttribute('d', toLine(mid)); sMid.setAttribute('stroke-dasharray', dry(2));
+  const sNear = $('#sNear'); sNear.setAttribute('d', toLine(near)); sNear.setAttribute('stroke-dasharray', dry(5));
+
+  // 바닷가 기와집 한 채 (불 켜진 창)
+  (function hanok() {
+    const g = $('#hanok'), bx = 676, by = 452, s = 1.05;
+    g.setAttribute('transform', `translate(${bx} ${by - 44 * s}) scale(${s})`);
+    g.innerHTML =
+      '<path d="M-6 22 C10 26 24 20 50 19 C76 20 90 26 106 22 C100 20 96 16 92 10 Q50 2 8 10 C4 16 0 20 -6 22 Z" fill="#141312"/>' +
+      '<path d="M8 10 Q50 0 92 10" stroke="#141312" stroke-width="2" fill="none"/>' +
+      '<rect x="10" y="21" width="80" height="26" fill="#1b1a18"/>' +
+      '<rect x="22" y="27" width="12" height="11" fill="#f4c3a0"/><rect x="44" y="27" width="12" height="11" fill="#eea47c"/><rect x="66" y="27" width="12" height="11" fill="#f4c3a0" opacity=".85"/>' +
+      '<path d="M28 27 V38 M50 27 V38 M72 27 V38" stroke="#1b1a18" stroke-width="1"/>' +
+      '<circle cx="50" cy="33" r="26" fill="#eea47c" opacity=".08"/>';
+  })();
+
+  /* ───── 첫 화면 별 몇 개 ───── */
+  (function heroStars() {
+    const box = $('#heroStars'), r = rng(77);
+    let html = '';
+    for (let i = 0; i < 34; i++) {
+      const y = Math.pow(r(), 1.8) * 70, x = r() * 100, s = r() < .2 ? 2.4 : 1.4;
+      html += `<i style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${(-r() * 7).toFixed(2)}s;animation-duration:${(5 + r() * 5).toFixed(1)}s"></i>`;
+    }
+    box.innerHTML = html;
+  })();
+
+  /* ───── 윤슬: 바다 위 잘게 부서지는 햇빛 ───── */
+  const sea = $('#sea'), glint = $('#glint'), gx = glint.getContext('2d'), sunEl = $('#sun');
+  let gW = 0, gH = 0, dpr = 1, glints = [], waves = [], heroVisible = true, sunX = 0, sunFade = 1;
+  function buildGlints() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    gW = sea.clientWidth; gH = sea.clientHeight;
+    glint.width = Math.round(gW * dpr); glint.height = Math.round(gH * dpr);
+    const r = rng(1234), count = Math.round(clamp(gW * gH / 260, 380, 1600));
+    glints = [];
+    for (let i = 0; i < count; i++) {
+      const t = Math.pow(r(), 1.35);                        // 0: 수평선, 1: 앞바다
+      const inColumn = r() < .62;
+      const g = (r() + r() + r() - 1.5) / 1.5;              // 대략 정규분포
+      const off = inColumn ? g * (18 + t * gW * .24) : (r() - .5) * gW * 1.2;
+      glints.push({ t, off, inColumn, len: 1.5 + t * (6 + r() * 12), th: .7 + t * 1.3,
+        ph: r() * Math.PI * 2, sp: .5 + r() * 1.1, a: inColumn ? .55 + r() * .45 : .18 + r() * .3,
+        warm: r() < .45, drift: (r() - .5) * 6 });
+    }
+    waves = Array.from({ length: 26 }, () => ({ t: Math.pow(r(), 1.2), x: r(), w: .08 + r() * .25, ph: r() * 6 }));
+  }
+  function measureSun() {
+    const sr = sunEl.getBoundingClientRect(), er = sea.getBoundingClientRect();
+    sunX = sr.left + sr.width / 2 - er.left;
+  }
+  function drawGlints(time) {
+    const s = time / 1000;
+    gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gx.clearRect(0, 0, gW, gH);
+    // 길게 누운 물결 선
+    gx.lineCap = 'round';
+    for (const w of waves) {
+      const y = w.t * gH, x = ((w.x + s * .004 * (1 + w.t)) % 1.2 - .1) * gW;
+      gx.strokeStyle = `rgba(242,235,222,${(.035 + w.t * .05).toFixed(3)})`;
+      gx.lineWidth = .6 + w.t;
+      gx.beginPath(); gx.moveTo(x, y); gx.lineTo(x + w.w * gW, y + Math.sin(s * .4 + w.ph) * 1.2); gx.stroke();
+    }
+    // 반짝임
+    for (const p of glints) {
+      const tw = Math.sin(p.ph + s * p.sp);
+      if (tw <= 0) continue;
+      let alpha = p.a * Math.pow(tw, 3) * (p.inColumn ? sunFade : .7 + sunFade * .3);
+      if (alpha < .02) continue;
+      const y = 2 + p.t * (gH - 4);
+      const x = (p.inColumn ? sunX : gW / 2) + p.off + Math.sin(s * .3 + p.ph) * p.drift;
+      if (x < -20 || x > gW + 20) continue;
+      gx.strokeStyle = p.warm ? `rgba(248,206,176,${alpha.toFixed(3)})` : `rgba(246,238,226,${alpha.toFixed(3)})`;
+      gx.lineWidth = p.th;
+      gx.beginPath(); gx.moveTo(x - p.len / 2, y); gx.lineTo(x + p.len / 2, y); gx.stroke();
+    }
+  }
+
+  /* ───── 밤하늘 별 ───── */
+  const night = $('#night'), sc = $('#stars'), sx = sc.getContext('2d');
+  let nW = 0, nH = 0, stars = [], nightVisible = false;
+  function buildStars() {
+    nW = night.clientWidth; nH = night.clientHeight;
+    sc.width = Math.round(nW * dpr); sc.height = Math.round(nH * dpr);
+    const r = rng(99), count = Math.round(clamp(nW * nH / 2600, 120, 520));
+    stars = Array.from({ length: count }, () => {
+      const big = r() < .08;
+      return { x: r() * nW, y: Math.pow(r(), 1.3) * nH * .82, r: big ? 1.1 + r() * .9 : .35 + r() * .7,
+        a: .25 + r() * .65, ph: r() * 6.3, sp: .15 + r() * .5, big, warm: r() < .12 };
+    });
+  }
+  function drawStars(time) {
+    const s = time / 1000;
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sx.clearRect(0, 0, nW, nH);
+    for (const st of stars) {
+      const a = st.a * (.5 + .5 * Math.sin(st.ph + s * st.sp));
+      const col = st.warm ? '244,195,160' : '242,235,222';
+      if (st.big) {
+        const g = sx.createRadialGradient(st.x, st.y, 0, st.x, st.y, st.r * 5);
+        g.addColorStop(0, `rgba(${col},${(a * .45).toFixed(3)})`); g.addColorStop(1, `rgba(${col},0)`);
+        sx.fillStyle = g; sx.beginPath(); sx.arc(st.x, st.y, st.r * 5, 0, 6.283); sx.fill();
+      }
+      sx.fillStyle = `rgba(${col},${a.toFixed(3)})`;
+      sx.beginPath(); sx.arc(st.x, st.y, st.r, 0, 6.283); sx.fill();
+    }
+  }
+
+  /* ───── 하루의 흐름: 하늘빛 ───── */
+  const day = $('#day'), daySun = $('#daySun'), dayMoon = $('#dayMoon'), dayStars = $('#dayStars');
+  (function () {
+    const r = rng(5); let html = '';
+    for (let i = 0; i < 70; i++) {
+      const s = r() < .15 ? 2.2 : 1.3;
+      html += `<i style="left:${(r() * 100).toFixed(2)}%;top:${(Math.pow(r(), 1.4) * 70).toFixed(2)}%;width:${s}px;height:${s}px;animation-delay:${(-r() * 6).toFixed(2)}s;animation-duration:${(5 + r() * 6).toFixed(1)}s"></i>`;
+    }
+    dayStars.innerHTML = html;
+  })();
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  // 시간선의 각 지점(머리말, 아침 차, 바다 산책, 저녁, 별 보기)마다 하늘 한 장씩
+  const STOPS = [
+    { top: '#eee4d5', mid: '#f0e7da', bot: '#f2ebde' },   // 동틀 녘
+    { top: '#f1d3b6', mid: '#f4e0cc', bot: '#f6ece0' },   // 아침 차
+    { top: '#b3bfcc', mid: '#d6d8d6', bot: '#efe8dc' },   // 맑은 오전 바다
+    { top: '#2e3b5a', mid: '#9a8579', bot: '#eea47c' },   // 마루의 노을
+    { top: '#0e1424', mid: '#151e34', bot: '#1c2944' }    // 별 보는 밤
+  ].map(s => ({ top: hex(s.top), mid: hex(s.mid), bot: hex(s.bot) }));
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function skyAt(idx) {
+    const i = Math.min(STOPS.length - 2, Math.floor(idx)), t = smooth(0, 1, idx - i);
+    const A = STOPS[i], B = STOPS[i + 1];
+    return { top: mix(A.top, B.top, t), mid: mix(A.mid, B.mid, t), bot: mix(A.bot, B.bot, t) };
+  }
+  const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const dayMarks = [$('.day__head'), ...day.querySelectorAll('.moment')];
+  let dayDark = null;
+  function updateDay(vh) {
+    const dr = day.getBoundingClientRect();
+    if (dr.bottom < -vh || dr.top > vh * 2) return;
+    // 읽는 눈높이(화면 55%)가 어느 지점 사이에 있는지 → 0~4 사이의 '시각'
+    const line = vh * .55, tops = dayMarks.map(el => el.getBoundingClientRect().top);
+    let idx = 0;
+    if (line >= tops[tops.length - 1]) idx = tops.length - 1;
+    else for (let i = 0; i < tops.length - 1; i++) {
+      if (line < tops[i + 1]) { idx = i + clamp((line - tops[i]) / (tops[i + 1] - tops[i]), 0, 1); break; }
+    }
+    day.dataset.time = idx.toFixed(2);
+    const c = skyAt(idx);
+    day.style.setProperty('--t-top', rgb(c.top));
+    day.style.setProperty('--t-mid', rgb(c.mid));
+    day.style.setProperty('--t-bot', rgb(c.bot));
+    const dark = lum(c.mid) < .42;
+    if (dark !== dayDark) { dayDark = dark; day.style.setProperty('--fg', dark ? 'var(--hanji)' : 'var(--ink)'); }
+    // 해는 언덕 뒤에서 떠올라 노을 녘에 지고, 그 뒤 달이 오른다
+    const vw = innerWidth, size = daySun.offsetWidth;
+    const u = clamp(idx / 3.15, 0, 1);
+    const sxp = vw * (.14 + .72 * u) - size / 2;
+    const syp = vh * (.88 - .66 * Math.sin(u * Math.PI)) - size / 2;
+    daySun.style.transform = `translate3d(${sxp.toFixed(1)}px,${syp.toFixed(1)}px,0)`;
+    daySun.style.opacity = (1 - smooth(3.0, 3.35, idx)).toFixed(3);
+    const m = clamp((idx - 3.1) / .9, 0, 1);
+    const mxp = vw * (.8 - .12 * m) - size / 2, myp = vh * (.6 - .38 * m) - size / 2;
+    dayMoon.style.transform = `translate3d(${mxp.toFixed(1)}px,${myp.toFixed(1)}px,0)`;
+    dayMoon.style.opacity = smooth(3.25, 3.8, idx).toFixed(3);
+    dayStars.style.opacity = smooth(3.2, 3.9, idx).toFixed(3);
+  }
+
+  /* ───── 스크롤: 산 겹마다 다른 속도 ───── */
+  const hero = $('#hero'), title = $('#heroTitle'), topBar = $('#top');
+  const layers = [...document.querySelectorAll('.ridge')].map(el => ({ el, k: parseFloat(el.dataset.speed) }));
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(update);
+  }
+  function update() {
+    ticking = false;
+    const y = scrollY, vh = innerHeight, hH = hero.offsetHeight;
+    if (y < hH * 1.1) {
+      const yy = reduce ? 0 : y;
+      for (const L of layers) L.el.style.transform = `translate3d(0,${(yy * L.k).toFixed(1)}px,0)`;
+      title.style.transform = `translate3d(-50%,${(yy * .42).toFixed(1)}px,0)`;
+      title.style.opacity = clamp(1 - y / (hH * .55), 0, 1).toFixed(3);
+      sunFade = clamp(1 - y / (hH * .7), .15, 1);
+    }
+    topBar.classList.toggle('is-solid', y > hH * .82);
+    updateDay(vh);
+  }
+
+  /* ───── 그리기 루프 (보일 때만) ───── */
+  let running = false;
+  function loop(t) {
+    if (heroVisible) { measureSun(); drawGlints(t); }
+    if (nightVisible) drawStars(t);
+    if ((heroVisible || nightVisible) && !reduce) requestAnimationFrame(loop); else running = false;
+  }
+  function kick() { if (!running && (heroVisible || nightVisible)) { running = true; requestAnimationFrame(loop); } }
+
+  function resize() {
+    buildGlints(); buildStars(); update();
+    measureSun(); drawGlints(performance.now()); drawStars(performance.now());
+  }
+
+  /* ───── 나타나기 ───── */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }, { threshold: .14, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    new IntersectionObserver(es => { for (const e of es) heroVisible = e.isIntersecting; kick(); }).observe(hero);
+    const nio = new IntersectionObserver(es => { for (const e of es) nightVisible = e.isIntersecting; kick(); });
+    nio.observe(night);
+  } else {
+    document.documentElement.classList.add('no-io'); nightVisible = true;
+  }
+
+  addEventListener('scroll', onScroll, { passive: true });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+  resize(); kick();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureSun(); update(); });
+
+  /* ───── 예약 문의 ───── */
+  const form = $('#form'), done = $('#done'), fIn = $('#fIn'), fOut = $('#fOut'), fName = $('#fName');
+  const out = $('#people'), minus = $('#minus'), plus = $('#plus');
+  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  fIn.min = iso(today); fOut.min = iso(new Date(today.getTime() + 864e5));
+  fIn.addEventListener('change', () => {
+    if (!fIn.value) return;
+    const next = new Date(fIn.value + 'T00:00:00'); next.setDate(next.getDate() + 1);
+    fOut.min = iso(next);
+    if (!fOut.value || fOut.value <= fIn.value) fOut.value = iso(next);
+    clearErr(fIn); clearErr(fOut);
+  });
+  let people = 2;
+  const setPeople = n => { people = clamp(n, 1, 6); out.textContent = people + ' 명'; minus.disabled = people <= 1; plus.disabled = people >= 6; };
+  minus.addEventListener('click', () => setPeople(people - 1));
+  plus.addEventListener('click', () => setPeople(people + 1));
+  setPeople(2);
+
+  const fieldOf = el => el.closest('.field');
+  function setErr(el, msg) { const f = fieldOf(el); f.classList.add('has-err'); f.querySelector('.err').textContent = msg; el.setAttribute('aria-invalid', 'true'); }
+  function clearErr(el) { const f = fieldOf(el); f.classList.remove('has-err'); el.removeAttribute('aria-invalid'); }
+  [fIn, fOut, fName].forEach(el => el.addEventListener('input', () => clearErr(el)));
+
+  const fmt = v => { const d = new Date(v + 'T00:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let first = null;
+    const bad = (el, m) => { setErr(el, m); first = first || el; };
+    if (!fIn.value) bad(fIn, '오시는 날을 골라 주세요');
+    else if (fIn.value < fIn.min) bad(fIn, '오늘 이후의 날짜를 골라 주세요');
+    if (!fOut.value) bad(fOut, '떠나시는 날을 골라 주세요');
+    else if (fIn.value && fOut.value <= fIn.value) bad(fOut, '오는 날보다 뒤여야 해요');
+    if (!fName.value.trim()) bad(fName, '어떻게 불러 드리면 될까요');
+    if (first) { first.focus(); return; }
+
+    const nights = Math.round((new Date(fOut.value) - new Date(fIn.value)) / 864e5);
+    $('#doneSum').textContent = `${fmt(fIn.value)} – ${fmt(fOut.value)} · ${nights}박 · ${people}명`;
+    $('#doneMsg').textContent = `${fName.value.trim()} 님, 하루 안에 연락드릴게요. 그동안 바다는 그 자리에서 기다리고 있을게요.`;
+    form.classList.add('is-leaving');
+    form.setAttribute('aria-hidden', 'true');
+    done.classList.add('is-on');
+    const pr = done.parentElement.getBoundingClientRect();
+    if (pr.top < 0 || pr.bottom > innerHeight) done.parentElement.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(() => $('#again').focus({ preventScroll: true }), 1400);
+  });
+  $('#again').addEventListener('click', () => {
+    done.classList.remove('is-on');
+    form.reset(); setPeople(2);
+    form.removeAttribute('aria-hidden');
+    setTimeout(() => { form.classList.remove('is-leaving'); fIn.focus({ preventScroll: true }); }, 300);
+  });
+})();
+</script>
+</body>
+</html>
