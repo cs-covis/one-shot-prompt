@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1323">
+  <title>N빵 정산</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1323;
+      --panel: #171e32;
+      --field: #101729;
+      --border: #303955;
+      --text: #f0f2fa;
+      --muted: #aab4cc;
+      --accent: #a59bff;
+      --accent-ink: #14102c;
+      --accent-soft: #302951;
+      --money: #ffda83;
+      font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse 660px 440px at 50% 0%, #222449, transparent 90%), var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    button, input, textarea { font: inherit; }
+    button, input { min-height: 44px; }
+    button { cursor: pointer; color: inherit; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    .app { width: min(100%, 664px); margin: 0 auto; padding: 40px 20px 36px; }
+    .hero { padding: 0 2px 23px; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; min-width: 0; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #7770cf;
+      border-radius: 14px;
+      color: #f4f1ff;
+      background: linear-gradient(145deg, #6354b3, #3a326e);
+      box-shadow: inset 0 1px 0 #a89bf06b, 0 5px 15px #14102e80;
+      font-size: 29px;
+      line-height: 1;
+      font-weight: 600;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.8rem, 6.9vw, 2.15rem); line-height: 1.12; letter-spacing: -.055em; }
+    .hero p { margin-top: 11px; color: var(--muted); font-size: .94rem; overflow-wrap: anywhere; }
+    .reset {
+      flex: none;
+      border: 1px solid #444866;
+      border-radius: 11px;
+      padding: 0 11px;
+      background: #191f35;
+      color: #c3c9de;
+      font-size: .83rem;
+      font-weight: 650;
+    }
+    .reset:hover, .outline:hover, .icon-button:hover { background: #2b3250; }
+    .reset-symbol { margin-right: 3px; font-size: 1.03em; }
+
+    .sections { display: grid; gap: 14px; }
+    .panel {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: linear-gradient(150deg, #1d253c, var(--panel) 62%);
+      box-shadow: 0 8px 24px #080c1860;
+    }
+    .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .section-icon {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid #4a416e;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: #c6bcff;
+      font-weight: 750;
+    }
+    .people-icon, .rounds-icon { position: relative; }
+    .people-icon::before {
+      position: absolute;
+      top: 6px;
+      width: 7px;
+      height: 7px;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      content: "";
+    }
+    .people-icon::after {
+      position: absolute;
+      bottom: 6px;
+      width: 13px;
+      height: 8px;
+      border: 1.5px solid currentColor;
+      border-radius: 6px 6px 2px 2px;
+      content: "";
+    }
+    .rounds-icon::before {
+      width: 13px;
+      height: 15px;
+      border: 1.5px solid currentColor;
+      border-radius: 3px;
+      background: linear-gradient(currentColor, currentColor) center 4px / 5px 1px no-repeat,
+                  linear-gradient(currentColor, currentColor) center 8px / 5px 1px no-repeat;
+      content: "";
+    }
+    h2 { font-size: 1.19rem; line-height: 1.25; letter-spacing: -.035em; }
+    .count { margin-left: auto; color: var(--muted); font-size: .82rem; font-weight: 650; white-space: nowrap; }
+    .name-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    input, textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0 11px;
+      background: var(--field);
+      color: var(--text);
+    }
+    input::placeholder { color: #8894b1; opacity: 1; }
+    .primary, .outline { border-radius: 11px; padding: 0 13px; font-weight: 750; }
+    .primary { border: 1px solid transparent; background: var(--accent); color: var(--accent-ink); }
+    .primary:hover:not(:disabled) { background: #b9b1ff; }
+    .primary:disabled { background: #2c3250; color: #a7afcd; }
+    .hint { margin-top: 9px; color: var(--muted); font-size: .82rem; }
+    .error { color: #ffb9cc; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; }
+    #people:empty { display: none; }
+    #people:not(:empty) { margin-top: 11px; }
+    .person-chip {
+      display: inline-flex;
+      max-width: 100%;
+      border-radius: 12px;
+      background: #242d47;
+      box-shadow: inset 0 0 0 1px #3c4668;
+    }
+    .person-chip.is-organizer { background: var(--accent-soft); box-shadow: inset 0 0 0 1px #7062ac; }
+    .person-select, .person-remove { border: 0; background: transparent; }
+    .person-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 5px 6px 5px 11px;
+      border-radius: 12px 0 0 12px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .person-name { min-width: 0; overflow-wrap: anywhere; }
+    .crown { flex: none; color: #c8bdff; font-size: 1.05rem; line-height: 1; }
+    .person-remove {
+      flex: 0 0 44px;
+      width: 44px;
+      border-radius: 0 12px 12px 0;
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+    .person-remove:hover { color: var(--text); background: #ffffff16; }
+    .pop { animation: pop 190ms ease-out; }
+    @keyframes pop { 40% { transform: scale(.94); } 75% { transform: scale(1.035); } }
+    @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+
+    .round-list { display: grid; gap: 9px; }
+    .round-card {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #323b59;
+      border-radius: 14px;
+      background: #141b2e;
+    }
+    .round-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -3px -3px 4px 0; }
+    .round-title {
+      padding: 2px 9px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: #d4ccff;
+      font-size: .81rem;
+      font-weight: 750;
+    }
+    .icon-button { flex: none; width: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 1.22rem; }
+    .round-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .form-label { display: grid; min-width: 0; gap: 4px; color: #c5cde0; font-size: .8rem; font-weight: 650; }
+    .form-label input { color: var(--text); font-size: 1rem; }
+    .amount-field { position: relative; }
+    .amount-field input { padding-right: 28px; text-align: right; }
+    .currency { position: absolute; inset: 0 10px 0 auto; display: grid; align-items: center; pointer-events: none; }
+    .attendees { margin-top: 10px; }
+    .attendees-label { margin-bottom: 6px; color: #c5cde0; font-size: .8rem; font-weight: 650; }
+    .attendees .hint { margin-top: 0; }
+    .attendee {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 5px 10px;
+      border: 1px solid #3a4360;
+      border-radius: 11px;
+      background: #1b2238;
+      color: #aeb8d0;
+      text-align: left;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+    .attendee[aria-pressed="true"] { border-color: #685baf; background: var(--accent-soft); color: #e4ddff; }
+    .attendee-mark {
+      display: grid;
+      flex: 0 0 15px;
+      place-items: center;
+      width: 15px;
+      height: 15px;
+      border: 1px solid #7b86a5;
+      border-radius: 5px;
+      font-size: .66rem;
+      line-height: 1;
+    }
+    .attendee[aria-pressed="true"] .attendee-mark { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .outline { width: 100%; margin-top: 9px; border: 1px dashed #5a5786; background: #20263d; color: #d3cbff; font-size: .92rem; }
+    .plus { margin-right: 5px; font-size: 1.12em; }
+    .empty-result {
+      display: grid;
+      min-height: 57px;
+      place-items: center;
+      padding: 9px;
+      border: 1px dashed #434d6e;
+      border-radius: 12px;
+      background: #141b2d;
+      color: var(--muted);
+      text-align: center;
+      font-size: .86rem;
+      overflow-wrap: anywhere;
+    }
+    .payment-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+    .payment-row { padding: 10px 0; border-bottom: 1px solid #303950; }
+    .payment-row:first-child { padding-top: 2px; }
+    .payment-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+    .payment-person { display: flex; align-items: baseline; gap: 5px; min-width: 0; font-weight: 750; }
+    .payment-amount { min-width: 0; margin-left: auto; color: var(--money); font-size: 1.42rem; font-weight: 780; line-height: 1.2; text-align: right; overflow-wrap: anywhere; }
+    .payment-detail { margin-top: 3px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+    .total-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      margin-top: 11px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #252e47;
+      color: #d6ddf1;
+      font-size: .8rem;
+      overflow-wrap: anywhere;
+    }
+    .total-check { color: #b7acff; font-weight: 750; }
+    .copy { width: 100%; margin-top: 11px; }
+    .manual-copy { margin-top: 10px; padding: 9px 11px; resize: vertical; font-size: .87rem; }
+    .copy-note { margin-top: 5px; color: var(--muted); font-size: .83rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+    @media (max-width: 480px) {
+      .app { padding: 24px 14px 28px; }
+      .hero { padding-bottom: 18px; }
+      .panel { padding: 14px; }
+      .sections { gap: 11px; }
+    }
+    @media (max-width: 335px) {
+      .round-fields { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">÷</span>
+          <h1>N빵 정산</h1>
+        </div>
+        <button class="reset" id="reset" type="button"><span class="reset-symbol" aria-hidden="true">↺</span> 처음부터</button>
+      </div>
+      <p>차수마다 함께한 사람끼리 나누고, 끝전은 총무가 내요.</p>
+      <p id="storage-message" role="status" hidden>이 브라우저에서 정산을 저장할 수 없어요.</p>
+    </header>
+
+    <div class="sections">
+      <section class="panel" aria-labelledby="people-title">
+        <div class="section-head">
+          <span class="section-icon people-icon" aria-hidden="true"></span>
+          <h2 id="people-title">사람</h2>
+          <span class="count" id="people-count">0명</span>
+        </div>
+        <form class="name-form" id="name-form">
+          <label class="sr-only" for="person-input">이름</label>
+          <input id="person-input" type="text" autocomplete="off" enterkeyhint="done" placeholder="이름 입력">
+          <button class="primary" type="submit">추가</button>
+        </form>
+        <div class="chips" id="people"></div>
+        <p class="hint" id="people-hint">이름 칩을 누르면 총무를 바꿀 수 있어요.</p>
+        <p class="hint error" id="name-error" role="status" hidden></p>
+      </section>
+
+      <section class="panel" aria-labelledby="rounds-title">
+        <div class="section-head">
+          <span class="section-icon rounds-icon" aria-hidden="true"></span>
+          <h2 id="rounds-title">차수</h2>
+          <span class="count" id="round-count"></span>
+        </div>
+        <div class="round-list" id="rounds"></div>
+        <button class="outline" id="add-round" type="button"><span class="plus" aria-hidden="true">+</span> 차수 추가</button>
+      </section>
+
+      <section class="panel" aria-labelledby="results-title">
+        <div class="section-head">
+          <span class="section-icon" aria-hidden="true">₩</span>
+          <h2 id="results-title">정산 결과</h2>
+        </div>
+        <p class="empty-result" id="result-message" role="status"></p>
+        <ul class="payment-list" id="payments" hidden></ul>
+        <div class="total-line" id="total" hidden></div>
+        <button class="primary copy" id="copy" type="button" disabled>정산 문구 복사</button>
+        <p class="copy-note" id="copy-note" role="status" hidden>아래 문구를 선택해 복사해 주세요.</p>
+        <textarea class="manual-copy" id="manual-copy" aria-label="정산 문구" rows="5" readonly hidden></textarea>
+      </section>
+    </div>
+  </main>
+
+  <template id="round-template">
+    <article class="round-card">
+      <div class="round-head">
+        <h3 class="round-title"></h3>
+        <button class="icon-button round-remove" type="button">×</button>
+      </div>
+      <div class="round-fields">
+        <label class="form-label">
+          <span>차수 이름</span>
+          <input class="round-name" type="text" autocomplete="off">
+        </label>
+        <label class="form-label">
+          <span>금액</span>
+          <span class="amount-field">
+            <input class="round-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="currency" aria-hidden="true">원</span>
+          </span>
+        </label>
+      </div>
+      <div class="attendees">
+        <p class="attendees-label">참석한 사람</p>
+        <div class="chips round-people" role="group"></div>
+        <p class="hint no-people">이름을 추가하면 여기에서 참석자를 고를 수 있어요.</p>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    "use strict";
+
+    const storageKey = "nbbang-settlement-v1";
+    const wonFormatter = new Intl.NumberFormat("ko-KR");
+    const byId = (id) => document.getElementById(id);
+    const personInput = byId("person-input");
+    const peopleList = byId("people");
+    const roundsList = byId("rounds");
+    const resultMessage = byId("result-message");
+    const paymentList = byId("payments");
+    const totalLine = byId("total");
+    const copyButton = byId("copy");
+    const manualCopy = byId("manual-copy");
+    const copyNote = byId("copy-note");
+
+    let storageUnavailable = false;
+    let copyTimer;
+    let copyVersion = 0;
+    let shareText = "";
+    let composingName = false;
+    let state = load();
+
+    function blankRound(people) {
+      return { name: "", amount: "", attendees: people.map((person) => person.id) };
+    }
+
+    function initialState() {
+      return { people: [], organizerId: null, rounds: [blankRound([])] };
+    }
+
+    function load() {
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored === null) return initialState();
+
+        const data = JSON.parse(stored);
+        if (!Array.isArray(data?.people) || !Array.isArray(data?.rounds)) return initialState();
+
+        const ids = new Set();
+        const people = data.people.filter((person) => {
+          if (!Number.isSafeInteger(person?.id) || ids.has(person.id) ||
+              typeof person.name !== "string" || !person.name.trim()) return false;
+          ids.add(person.id);
+          return true;
+        });
+
+        return {
+          people,
+          organizerId: ids.has(data.organizerId) ? data.organizerId : (people[0]?.id ?? null),
+          rounds: data.rounds.map((round) => ({
+            name: typeof round?.name === "string" ? round.name : "",
+            amount: typeof round?.amount === "string" ? amountDigits(round.amount) : "",
+            attendees: Array.isArray(round?.attendees)
+              ? [...new Set(round.attendees.filter((id) => ids.has(id)))]
+              : people.map((person) => person.id)
+          }))
+        };
+      } catch (error) {
+        storageUnavailable = !(error instanceof SyntaxError);
+        return initialState();
+      }
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        storageUnavailable = false;
+      } catch {
+        storageUnavailable = true;
+      }
+      byId("storage-message").hidden = !storageUnavailable;
+    }
+
+    function element(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function crown() {
+      const mark = element("span", "crown", "♛");
+      mark.setAttribute("aria-label", "총무");
+      mark.setAttribute("role", "img");
+      return mark;
+    }
+
+    function pop(node) {
+      node.classList.remove("pop");
+      void node.offsetWidth;
+      node.classList.add("pop");
+    }
+
+    function amountDigits(value) {
+      return value.replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xff10))
+        .replace(/[^0-9]/g, "")
+        .replace(/^0+(?=\d)/, "");
+    }
+
+    function commaDigits(digits) {
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function won(amount) {
+      return wonFormatter.format(amount) + "원";
+    }
+
+    function roundTitle(round, index) {
+      const name = round.name.trim();
+      return (index + 1) + "차" + (name ? " " + name : "");
+    }
+
+    function calculate(settlement) {
+      const { people, organizerId, rounds } = settlement;
+      if (!people.length) return { message: "정산할 사람을 먼저 추가해 주세요." };
+      if (!rounds.length) return { message: "차수를 한 개 이상 추가해 주세요." };
+
+      const byPerson = new Map(people.map((person) => [
+        person.id, { person, amount: 0n, parts: [] }
+      ]));
+      let total = 0n;
+      const roundTotals = [];
+
+      for (const [index, round] of rounds.entries()) {
+        const title = roundTitle(round, index);
+        if (!round.amount) return { message: (index + 1) + "차 금액을 입력해 주세요." };
+        if (!round.attendees.length) return { message: (index + 1) + "차에 참석한 사람을 골라 주세요." };
+
+        const amount = BigInt(round.amount);
+        const share = (amount / (BigInt(round.attendees.length) * 10n)) * 10n;
+        const remainder = amount - share * BigInt(round.attendees.length);
+        total += amount;
+        roundTotals.push({ title, amount });
+
+        for (const id of round.attendees) {
+          const payment = byPerson.get(id);
+          payment.amount += share;
+          payment.parts.push({ title, amount: share });
+        }
+
+        if (remainder > 0n) {
+          const organizer = byPerson.get(organizerId);
+          organizer.amount += remainder;
+          organizer.parts.push({ title: title + " 끝전", amount: remainder });
+        }
+      }
+
+      const payments = [...byPerson.values()];
+      const paymentTotal = payments.reduce((sum, payment) => sum + payment.amount, 0n);
+      return { total, paymentTotal, roundTotals, payments, organizer: byPerson.get(organizerId).person };
+    }
+
+    function updateOrganizer() {
+      for (const chip of peopleList.children) {
+        const id = Number(chip.dataset.personId);
+        const isOrganizer = id === state.organizerId;
+        const button = chip.querySelector(".person-select");
+        chip.classList.toggle("is-organizer", isOrganizer);
+        button.setAttribute("aria-pressed", String(isOrganizer));
+        const marker = button.querySelector(".crown");
+        if (isOrganizer && !marker) button.prepend(crown());
+        if (!isOrganizer && marker) marker.remove();
+      }
+    }
+
+    function renderPeople() {
+      byId("people-count").textContent = state.people.length + "명";
+      peopleList.replaceChildren();
+      for (const person of state.people) {
+        const chip = element("div", "person-chip");
+        chip.dataset.personId = person.id;
+        const choose = element("button", "person-select");
+        choose.type = "button";
+        choose.setAttribute("aria-label", person.name + " 총무");
+        choose.append(element("span", "person-name", person.name));
+        choose.addEventListener("click", () => {
+          state.organizerId = person.id;
+          updateOrganizer();
+          pop(chip);
+          commit();
+        });
+
+        const remove = element("button", "person-remove", "×");
+        remove.type = "button";
+        remove.setAttribute("aria-label", person.name + " 삭제");
+        remove.addEventListener("click", () => {
+          const index = state.people.indexOf(person);
+          state.people.splice(index, 1);
+          for (const round of state.rounds) {
+            round.attendees = round.attendees.filter((id) => id !== person.id);
+          }
+          if (state.organizerId === person.id) state.organizerId = state.people[0]?.id ?? null;
+          renderPeople();
+          renderRounds();
+          commit();
+          const nextChip = peopleList.children[index] ?? peopleList.lastElementChild;
+          (nextChip?.querySelector(".person-select") ?? personInput).focus();
+        });
+        chip.append(choose, remove);
+        peopleList.append(chip);
+      }
+      updateOrganizer();
+    }
+
+    function renderAttendance(round, container) {
+      for (const person of state.people) {
+        const button = element("button", "attendee");
+        button.type = "button";
+        const mark = element("span", "attendee-mark");
+        mark.setAttribute("aria-hidden", "true");
+        button.append(mark, element("span", "person-name", person.name));
+
+        function update() {
+          const attending = round.attendees.includes(person.id);
+          button.setAttribute("aria-pressed", String(attending));
+          mark.textContent = attending ? "✓" : "";
+        }
+
+        button.addEventListener("click", () => {
+          const index = round.attendees.indexOf(person.id);
+          if (index === -1) round.attendees.push(person.id);
+          else round.attendees.splice(index, 1);
+          update();
+          pop(button);
+          commit();
+        });
+        update();
+        container.append(button);
+      }
+    }
+
+    function formatAmountInput(input) {
+      const raw = input.value;
+      const caret = input.selectionStart ?? raw.length;
+      const leadingDigits = amountDigits(raw.slice(0, caret)).length;
+      const digits = amountDigits(raw);
+      const formatted = commaDigits(digits);
+
+      if (formatted !== raw) {
+        input.value = formatted;
+        let position = 0;
+        let seen = 0;
+        while (position < formatted.length && seen < leadingDigits) {
+          if (formatted[position] !== ",") seen++;
+          position++;
+        }
+        input.setSelectionRange(position, position);
+      }
+      return digits;
+    }
+
+    function renderRounds() {
+      byId("round-count").textContent = state.rounds.length + "개";
+      roundsList.replaceChildren();
+
+      for (const [index, round] of state.rounds.entries()) {
+        const card = byId("round-template").content.firstElementChild.cloneNode(true);
+        const ordinal = (index + 1) + "차";
+        card.querySelector(".round-title").textContent = ordinal;
+        const remove = card.querySelector(".round-remove");
+        remove.setAttribute("aria-label", ordinal + " 삭제");
+        remove.addEventListener("click", () => {
+          state.rounds.splice(index, 1);
+          renderRounds();
+          commit();
+          const next = roundsList.children[index] ?? roundsList.lastElementChild;
+          (next?.querySelector(".round-remove") ?? byId("add-round")).focus();
+        });
+
+        const name = card.querySelector(".round-name");
+        name.setAttribute("aria-label", ordinal + " 이름");
+        const examples = ["예: 고깃집", "예: 술집"];
+        name.placeholder = examples[index] ?? "차수 이름";
+        name.value = round.name;
+        name.addEventListener("input", () => {
+          round.name = name.value;
+          commit();
+        });
+
+        const amount = card.querySelector(".round-amount");
+        amount.setAttribute("aria-label", ordinal + " 금액");
+        amount.value = commaDigits(round.amount);
+        amount.addEventListener("beforeinput", (event) => {
+          const { value, selectionStart, selectionEnd } = amount;
+          if (selectionStart !== selectionEnd) return;
+          if (event.inputType === "deleteContentBackward" && value[selectionStart - 1] === ",") {
+            amount.setSelectionRange(selectionStart - 2, selectionStart);
+          }
+          if (event.inputType === "deleteContentForward" && value[selectionStart] === ",") {
+            amount.setSelectionRange(selectionStart, selectionStart + 2);
+          }
+        });
+        amount.addEventListener("input", () => {
+          round.amount = formatAmountInput(amount);
+          commit();
+        });
+
+        const attendees = card.querySelector(".round-people");
+        attendees.setAttribute("aria-label", ordinal + " 참석한 사람");
+        card.querySelector(".no-people").hidden = state.people.length > 0;
+        renderAttendance(round, attendees);
+        roundsList.append(card);
+      }
+    }
+
+    function makeShareText(result) {
+      return [
+        "[N빵 정산]",
+        ...result.roundTotals.map(({ title, amount }) => title + " " + won(amount)),
+        "총액 " + won(result.total),
+        "",
+        "각자 낼 돈",
+        ...result.payments.map(({ person, amount }) => person.name + " " + won(amount)),
+        "",
+        "총무 " + result.organizer.name
+      ].join("\n");
+    }
+
+    function renderResult() {
+      clearTimeout(copyTimer);
+      copyVersion++;
+      shareText = "";
+      copyButton.textContent = "정산 문구 복사";
+      copyNote.hidden = true;
+      manualCopy.hidden = true;
+
+      const result = calculate(state);
+      const incomplete = Boolean(result.message);
+      resultMessage.hidden = !incomplete;
+      resultMessage.textContent = result.message ?? "";
+      paymentList.hidden = incomplete;
+      totalLine.hidden = incomplete;
+      copyButton.disabled = incomplete;
+      paymentList.replaceChildren();
+      totalLine.replaceChildren();
+      if (incomplete) return;
+
+      for (const { person, amount, parts } of result.payments) {
+        const row = element("li", "payment-row");
+        const top = element("div", "payment-top");
+        const identity = element("div", "payment-person");
+        if (person.id === state.organizerId) identity.append(crown());
+        identity.append(element("span", "person-name", person.name));
+        top.append(identity, element("strong", "payment-amount", won(amount)));
+
+        const detail = parts.length
+          ? parts.map((part) => part.title + " " + won(part.amount)).join(" · ")
+          : "참석한 차수 없음";
+        row.append(top, element("p", "payment-detail", detail));
+        paymentList.append(row);
+      }
+
+      totalLine.append(
+        element("strong", "total-check", "✓ 합계 일치"),
+        element("span", "", "총액 " + won(result.total) + " = 낼 돈 합계 " + won(result.paymentTotal))
+      );
+      shareText = makeShareText(result);
+    }
+
+    function commit() {
+      save();
+      renderResult();
+    }
+
+    function clearNameError() {
+      byId("name-error").hidden = true;
+      personInput.removeAttribute("aria-invalid");
+      personInput.removeAttribute("aria-describedby");
+    }
+
+    personInput.addEventListener("input", clearNameError);
+    personInput.addEventListener("compositionstart", () => { composingName = true; });
+    personInput.addEventListener("compositionend", () => { composingName = false; });
+    personInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.isComposing || composingName || event.keyCode === 229)) {
+        event.preventDefault();
+      }
+    });
+
+    byId("name-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (composingName) return;
+      const name = personInput.value.trim().replace(/\s+/g, " ").normalize("NFC");
+      const duplicate = state.people.some((person) => person.name === name);
+      if (!name || duplicate) {
+        const error = byId("name-error");
+        error.textContent = duplicate ? "같은 이름이 있어요. 다른 이름으로 구분해 주세요." : "이름을 입력해 주세요.";
+        error.hidden = false;
+        personInput.setAttribute("aria-invalid", "true");
+        personInput.setAttribute("aria-describedby", "name-error");
+        personInput.focus();
+        return;
+      }
+
+      const id = state.people.reduce((largest, person) => Math.max(largest, person.id), 0) + 1;
+      state.people.push({ id, name });
+      if (state.organizerId === null) state.organizerId = id;
+      for (const round of state.rounds) round.attendees.push(id);
+
+      clearNameError();
+      personInput.value = "";
+      renderPeople();
+      renderRounds();
+      commit();
+      pop(peopleList.lastElementChild);
+      personInput.focus();
+    });
+
+    byId("add-round").addEventListener("click", () => {
+      state.rounds.push(blankRound(state.people));
+      renderRounds();
+      commit();
+      roundsList.lastElementChild.querySelector(".round-name").focus();
+    });
+
+    byId("reset").addEventListener("click", () => {
+      state = initialState();
+      personInput.value = "";
+      clearNameError();
+      renderPeople();
+      renderRounds();
+      commit();
+    });
+
+    function fallbackCopy(value) {
+      const field = element("textarea", "sr-only");
+      field.value = value;
+      field.readOnly = true;
+      field.style.position = "fixed";
+      document.body.append(field);
+      field.focus({ preventScroll: true });
+      field.select();
+      field.setSelectionRange(0, value.length);
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } finally {
+        field.remove();
+        copyButton.focus({ preventScroll: true });
+      }
+      return copied;
+    }
+
+    copyButton.addEventListener("click", async () => {
+      if (!shareText) return;
+      const version = ++copyVersion;
+      const value = shareText;
+      let copied = false;
+
+      try {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      } catch {
+        if (version !== copyVersion) return;
+        try { copied = fallbackCopy(value); } catch { copied = false; }
+      }
+
+      if (version !== copyVersion) return;
+      if (!copied) {
+        copyNote.hidden = false;
+        manualCopy.value = value;
+        manualCopy.hidden = false;
+        manualCopy.focus();
+        manualCopy.select();
+        return;
+      }
+
+      copyNote.hidden = true;
+      manualCopy.hidden = true;
+      copyButton.textContent = "복사됨";
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copyButton.textContent = "정산 문구 복사"; }, 1600);
+    });
+
+    byId("storage-message").hidden = !storageUnavailable;
+    renderPeople();
+    renderRounds();
+    renderResult();
+  </script>
+</body>
+</html>

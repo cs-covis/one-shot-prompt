@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1224">
+<title>N빵 정산</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0c1224;
+    --bg-glow:#16224a;
+    --card:#151f3b;
+    --card-hi:#1b2749;
+    --field:#0f1730;
+    --line:rgba(160,180,255,.12);
+    --line-hi:rgba(160,180,255,.26);
+    --text:#e7ebf7;
+    --muted:#95a0c2;
+    --dim:#5d688c;
+    --accent:#8fa8ff;
+    --accent-soft:rgba(143,168,255,.16);
+    --gold:#ffc95c;
+    --ok:#7fe0b0;
+    --warn:#ffb17a;
+    --danger:#ff8a8a;
+    --r-lg:20px;
+    --r-md:14px;
+    --shadow:0 10px 28px -12px rgba(0,0,0,.65), 0 2px 6px -2px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(120% 60% at 50% -10%, var(--bg-glow) 0%, transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;touch-action:manipulation}
+  .wrap{
+    width:100%;
+    max-width:460px;
+    margin:0 auto;
+    padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  /* 머리 */
+  header{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+  .logo{
+    flex:none;width:44px;height:44px;border-radius:14px;
+    display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(145deg,#25336a,#18224a);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  header .t{flex:1;min-width:0}
+  header h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+  header p{margin:1px 0 0;font-size:13px;color:var(--muted)}
+  .ghost{
+    flex:none;min-height:44px;padding:0 14px;border-radius:12px;
+    background:transparent;border:1px solid var(--line-hi);color:var(--muted);
+    font-size:14px;font-weight:600;
+    transition:transform .12s, background .2s, color .2s;
+  }
+  .ghost:active{transform:scale(.95);background:var(--accent-soft);color:var(--text)}
+
+  /* 섹션 */
+  section.block{margin-bottom:22px}
+  .sec-h{display:flex;align-items:center;gap:8px;margin:0 4px 10px}
+  .step{
+    width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800;flex:none;
+  }
+  .sec-h h2{margin:0;font-size:16px;font-weight:700;flex:1;min-width:0}
+  .sec-h .count{font-size:13px;color:var(--muted)}
+  .card{
+    background:linear-gradient(180deg,var(--card-hi),var(--card));
+    border:1px solid var(--line);
+    border-radius:var(--r-lg);
+    box-shadow:var(--shadow);
+    padding:14px;
+  }
+
+  /* 입력 */
+  .field{
+    width:100%;min-width:0;height:48px;padding:0 14px;
+    background:var(--field);border:1px solid var(--line);border-radius:var(--r-md);
+    font-size:16px;outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  .field::placeholder{color:var(--dim)}
+  .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .addrow{display:flex;gap:8px}
+  .addrow .field{flex:1}
+  .btn{
+    flex:none;min-height:48px;padding:0 18px;border:0;border-radius:var(--r-md);
+    background:var(--accent);color:#0c1430;font-weight:800;font-size:16px;
+    transition:transform .12s, filter .2s;
+  }
+  .btn:active{transform:scale(.95)}
+  .sub{margin:8px 4px 0;font-size:13px;color:var(--muted);min-height:18px}
+  .sub.warn{color:var(--warn)}
+
+  /* 사람 칩 */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .people{margin-top:12px}
+  .pchip{
+    display:inline-flex;align-items:stretch;max-width:100%;min-width:0;
+    height:44px;border-radius:999px;
+    background:var(--field);border:1px solid var(--line-hi);
+    transition:background .2s,border-color .2s;
+  }
+  .pchip.is-t{background:rgba(255,201,92,.1);border-color:rgba(255,201,92,.45)}
+  .pchip .pname{
+    display:inline-flex;align-items:center;gap:4px;min-width:0;
+    padding:0 4px 0 16px;background:none;border:0;font-size:15px;font-weight:600;
+  }
+  .pchip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+  .crown{font-size:15px;line-height:1}
+  .pchip .px{
+    width:38px;background:none;border:0;color:var(--dim);font-size:20px;line-height:1;
+    border-radius:0 999px 999px 0;
+  }
+  .pchip .px:active{color:var(--danger)}
+  .pchip:active{transform:scale(.95)}
+  .empty{margin:12px 2px 0;font-size:14px;color:var(--muted)}
+
+  /* 차수 카드 */
+  .rounds{display:flex;flex-direction:column;gap:12px}
+  .round.fresh{animation:rise .28s ease-out}
+  .rhead{display:flex;align-items:center;gap:8px}
+  .rbadge{
+    flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:10px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:14px;
+  }
+  .rhead .field{flex:1;height:44px;font-weight:600}
+  .iconbtn{
+    flex:none;width:44px;height:44px;border-radius:12px;border:0;background:transparent;
+    color:var(--dim);display:grid;place-items:center;transition:transform .12s,color .2s,background .2s;
+  }
+  .iconbtn:active{transform:scale(.9);color:var(--danger);background:rgba(255,138,138,.1)}
+  .amount{
+    position:relative;display:block;margin-top:10px;
+  }
+  .amount .field{
+    height:56px;font-size:26px;font-weight:700;padding-right:44px;text-align:right;letter-spacing:-.01em;
+  }
+  .amount .won{
+    position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:17px;font-weight:600;pointer-events:none;
+  }
+  .mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 6px}
+  .mhead .lbl{font-size:13px;color:var(--muted)}
+  .mhead .lbl b{color:var(--text);font-weight:700}
+  .linkbtn{
+    min-height:44px;padding:0 6px;background:none;border:0;color:var(--accent);
+    font-size:13px;font-weight:700;
+  }
+  .mchip{
+    display:inline-flex;align-items:center;gap:6px;max-width:100%;
+    min-height:44px;padding:0 14px 0 10px;border-radius:999px;
+    font-size:15px;font-weight:600;
+    background:var(--accent-soft);border:1px solid rgba(143,168,255,.5);color:var(--text);
+    transition:background .2s,border-color .2s,color .2s,transform .12s;
+  }
+  .mchip .ck{
+    width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:var(--accent);color:#0c1430;font-size:12px;font-weight:900;transition:background .2s;
+  }
+  .mchip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:8em}
+  .mchip.off{background:transparent;border:1px dashed var(--line-hi);color:var(--dim)}
+  .mchip.off .ck{background:transparent;border:1.5px solid var(--dim);color:transparent}
+  .mchip:active{transform:scale(.93)}
+  .rhint{margin:10px 2px 0;font-size:13px;color:var(--muted)}
+  .rhint b{color:var(--text)}
+  .rhint.need{color:var(--warn)}
+  .addround{
+    width:100%;min-height:52px;margin-top:12px;border-radius:var(--r-lg);
+    background:transparent;border:1.5px dashed var(--line-hi);color:var(--accent);
+    font-size:16px;font-weight:700;transition:transform .12s, background .2s;
+  }
+  .addround:active{transform:scale(.98);background:var(--accent-soft)}
+
+  /* 결과 */
+  .total{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:2px 2px 12px;border-bottom:1px solid var(--line)}
+  .total .l{font-size:13px;color:var(--muted)}
+  .total .v{font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .total .v small,.pay small{font-size:.6em;font-weight:600;margin-left:2px;color:var(--muted)}
+  .total > div:first-child{min-width:0}
+  .total .meta{font-size:13px;color:var(--muted);text-align:right;min-width:0}
+  .rows{list-style:none;margin:0;padding:0}
+  .row{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;
+    padding:13px 2px;border-bottom:1px solid var(--line);
+  }
+  .row .who{display:flex;align-items:center;gap:6px;min-width:0;font-size:16px;font-weight:700}
+  .row .who .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{
+    flex:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;
+    background:rgba(255,201,92,.14);color:var(--gold);
+  }
+  .pay{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:-.015em;text-align:right;white-space:nowrap;align-self:center}
+  .pay.zero{color:var(--dim)}
+  .parts{grid-column:1 / -1;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .check{
+    display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;
+    font-size:13px;background:rgba(127,224,176,.08);color:var(--ok);
+  }
+  .check.bad{background:rgba(255,138,138,.1);color:var(--danger)}
+  .hints{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .hints li{
+    display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;
+    background:rgba(255,177,122,.08);color:var(--warn);font-size:14px;
+  }
+  .hints li::before{content:"✎";flex:none}
+  .pending{margin-bottom:12px}
+  .copy{
+    width:100%;min-height:56px;margin-top:14px;border:0;border-radius:var(--r-lg);
+    background:linear-gradient(180deg,#ffd57a,#ffc04a);color:#2a1d00;
+    font-size:17px;font-weight:800;letter-spacing:-.01em;
+    box-shadow:0 10px 24px -10px rgba(255,192,74,.55);
+    transition:transform .12s, filter .2s, background .3s;
+  }
+  .copy:active{transform:scale(.97)}
+  .copy:disabled{background:#232e52;color:var(--dim);box-shadow:none;cursor:not-allowed}
+  .copy.done{background:linear-gradient(180deg,#9ff0c8,#6fdca9);color:#05301c}
+  .note{margin:8px 4px 0;font-size:13px;color:var(--muted);text-align:center;min-height:18px}
+  footer{margin-top:20px;text-align:center;font-size:12px;color:var(--dim)}
+
+  /* 움직임 */
+  .pop{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🍻</div>
+    <div class="t">
+      <h1>N빵 정산</h1>
+      <p>사람 넣고, 차수 넣고, 복사하면 끝</p>
+    </div>
+    <button type="button" class="ghost" id="resetBtn">처음부터</button>
+  </header>
+
+  <!-- 1. 사람 -->
+  <section class="block" aria-labelledby="h-people">
+    <div class="sec-h">
+      <span class="step">1</span><h2 id="h-people">사람</h2><span class="count num" id="pcount"></span>
+    </div>
+    <div class="card">
+      <div class="addrow">
+        <input id="nameInput" class="field" type="text" maxlength="40" placeholder="이름 (여럿은 쉼표로)" autocomplete="off" enterkeyhint="done" aria-label="이름">
+        <button type="button" class="btn" id="addPersonBtn">추가</button>
+      </div>
+      <div id="people" class="chips people"></div>
+      <p class="sub" id="peopleSub"></p>
+    </div>
+  </section>
+
+  <!-- 2. 차수 -->
+  <section class="block" aria-labelledby="h-rounds">
+    <div class="sec-h">
+      <span class="step">2</span><h2 id="h-rounds">차수</h2><span class="count num" id="rcount"></span>
+    </div>
+    <div id="rounds" class="rounds"></div>
+    <button type="button" class="addround" data-act="add-round">＋ 차수 추가</button>
+  </section>
+
+  <!-- 3. 결과 -->
+  <section class="block" aria-labelledby="h-result">
+    <div class="sec-h">
+      <span class="step">3</span><h2 id="h-result">각자 낼 돈</h2>
+    </div>
+    <div class="card" id="resBody" aria-live="polite"></div>
+    <button type="button" class="copy" id="copyBtn" disabled>정산 문구 복사</button>
+    <p class="note" id="copyNote"></p>
+  </section>
+
+  <footer>10원 단위로 내림 · 남는 끝전은 총무가 냅니다</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'nbbang.v1';
+  var MAX_DIGITS = 11;            // 999억까지
+  var PLACEHOLDERS = ['1차 고깃집','2차 술집','3차 노래방','4차 포장마차','5차 해장국'];
+
+  var $ = function(s){ return document.querySelector(s); };
+  var fmt = function(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  var esc = function(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  };
+  var uid = function(){ return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); };
+  var ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+
+  /* ---------- 상태 ---------- */
+  function newRound(){ return { id: uid(), name: '', amount: null, off: [] }; }
+  function fresh(){ return { people: [], treasurer: null, rounds: [newRound()] }; }
+
+  function load(){
+    try{
+      var d = JSON.parse(localStorage.getItem(KEY));
+      if(!d || !Array.isArray(d.people) || !Array.isArray(d.rounds)) return null;
+      var seen = {};
+      var people = d.people.filter(function(p){
+        var ok = p && typeof p.id === 'string' && ID_RE.test(p.id) && typeof p.name === 'string' && p.name.trim() && !seen[p.id];
+        if(ok) seen[p.id] = 1;
+        return ok;
+      }).map(function(p){ return { id: p.id, name: p.name.trim().slice(0,12) }; });
+      var rounds = d.rounds.filter(function(r){ return r && typeof r.id === 'string' && ID_RE.test(r.id); })
+        .map(function(r){
+          return {
+            id: r.id,
+            name: typeof r.name === 'string' ? r.name.slice(0,20) : '',
+            amount: (Number.isSafeInteger(r.amount) && r.amount > 0) ? r.amount : null,
+            off: Array.isArray(r.off) ? r.off.filter(function(x){ return seen[x]; }) : []
+          };
+        });
+      var t = seen[d.treasurer] ? d.treasurer : (people[0] ? people[0].id : null);
+      return { people: people, treasurer: t, rounds: rounds };
+    }catch(e){ return null; }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  var state = load() || fresh();
+  var popKey = null;
+
+  function ensureTreasurer(){
+    var ok = state.people.some(function(p){ return p.id === state.treasurer; });
+    if(!ok) state.treasurer = state.people[0] ? state.people[0].id : null;
+  }
+  function personById(id){
+    for(var i=0;i<state.people.length;i++) if(state.people[i].id === id) return state.people[i];
+    return null;
+  }
+  function roundLabel(r, i){ return (r.name || '').trim() || ((i+1) + '차'); }
+  function membersOf(r){ return state.people.filter(function(p){ return r.off.indexOf(p.id) === -1; }); }
+
+  /* ---------- 계산 ----------
+     차수마다: 1인 몫 = (금액 ÷ 낀 사람 수)를 10원 단위로 내림
+               끝전   = 금액 − 1인 몫 × 낀 사람 수   → 총무가 낸다(그 차수에 안 꼈어도)
+     모두 정수 연산이라 합계 = 총액이 항상 성립. */
+  function splitRound(amount, n){
+    var share = Math.floor(amount / (10 * n)) * 10;
+    return { share: share, rem: amount - share * n };
+  }
+
+  function compute(){
+    var issues = [];
+    var people = state.people;
+    if(!people.length) issues.push('맨 위에 사람 이름을 넣어 주세요.');
+    if(!state.rounds.length) issues.push('‘차수 추가’를 눌러 1차를 만들어 주세요.');
+
+    var valid = [];
+    state.rounds.forEach(function(r, i){
+      var label = roundLabel(r, i);
+      if(!r.amount){ issues.push(label + ': 금액을 넣어 주세요.'); return; }
+      if(!people.length) return;
+      var mem = membersOf(r);
+      if(!mem.length){ issues.push(label + ': 낀 사람을 한 명 이상 켜 주세요.'); return; }
+      var s = splitRound(r.amount, mem.length);
+      valid.push({ r: r, label: label, members: mem, n: mem.length, share: s.share, rem: s.rem });
+    });
+
+    if(!people.length || !valid.length) return { ok: false, issues: issues };
+
+    var t = state.treasurer;
+    var rows = people.map(function(p){ return { person: p, isT: p.id === t, total: 0, parts: [] }; });
+    var grand = 0;
+    valid.forEach(function(v){
+      grand += v.r.amount;
+      rows.forEach(function(row){
+        var inR = v.members.indexOf(row.person) !== -1;
+        var extra = row.isT ? v.rem : 0;
+        if(!inR && !extra) return;
+        row.total += (inR ? v.share : 0) + extra;
+        row.parts.push({ label: v.label, inR: inR, share: v.share, extra: extra });
+      });
+    });
+    var sum = rows.reduce(function(a, row){ return a + row.total; }, 0);
+    var remTotal = valid.reduce(function(a, v){ return a + v.rem; }, 0);
+    return { ok: true, issues: issues, valid: valid, rows: rows, grand: grand, sum: sum, remTotal: remTotal };
+  }
+
+  function partText(pt){
+    if(pt.inR && pt.extra) return pt.label + ' ' + fmt(pt.share) + ' + 끝전 ' + fmt(pt.extra);
+    if(pt.inR) return pt.label + ' ' + fmt(pt.share);
+    return pt.label + ' 끝전 ' + fmt(pt.extra);
+  }
+
+  /* ---------- 그리기 ---------- */
+  function renderPeople(){
+    var box = $('#people');
+    if(!state.people.length){
+      box.innerHTML = '<p class="empty">아직 아무도 없어요. 이름을 넣고 <b>추가</b>를 눌러 주세요.</p>';
+    }else{
+      box.innerHTML = state.people.map(function(p){
+        var t = p.id === state.treasurer;
+        return '<div class="pchip' + (t ? ' is-t' : '') + (popKey === 'p' + p.id ? ' pop' : '') + '">' +
+          '<button type="button" class="pname" data-act="treasurer" data-id="' + p.id + '" aria-pressed="' + t + '" title="눌러서 총무로">' +
+            (t ? '<span class="crown" aria-label="총무">👑</span>' : '') +
+            '<span class="nm">' + esc(p.name) + '</span>' +
+          '</button>' +
+          '<button type="button" class="px" data-act="rm-person" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 빼기">×</button>' +
+        '</div>';
+      }).join('');
+    }
+    $('#pcount').textContent = state.people.length ? state.people.length + '명' : '';
+    var sub = $('#peopleSub');
+    sub.classList.remove('warn');
+    var tp = personById(state.treasurer);
+    sub.innerHTML = tp ? '👑 총무 <b>' + esc(tp.name) + '</b> · 다른 칩을 누르면 총무가 바뀌어요' : '처음 넣은 사람이 총무가 돼요';
+  }
+
+  function roundHintHTML(r){
+    var n = state.people.length ? membersOf(r).length : 0;
+    if(!state.people.length) return { cls: 'need', html: '위에서 사람을 먼저 넣어 주세요.' };
+    if(!n) return { cls: 'need', html: '낀 사람을 한 명 이상 켜 주세요.' };
+    if(!r.amount) return { cls: 'need', html: '금액을 넣으면 ' + n + '명이 나눠요.' };
+    var s = splitRound(r.amount, n);
+    return { cls: '', html: n + '명 · 1인 <b class="num">' + fmt(s.share) + '원</b>' +
+      (s.rem ? ' · 끝전 <span class="num">' + fmt(s.rem) + '</span>원은 총무' : '') };
+  }
+
+  function renderRounds(){
+    var box = $('#rounds');
+    box.innerHTML = state.rounds.map(function(r, i){
+      var mem = membersOf(r);
+      var allOn = mem.length === state.people.length;
+      var hint = roundHintHTML(r);
+      var chips = state.people.map(function(p){
+        var on = r.off.indexOf(p.id) === -1;
+        return '<button type="button" class="mchip' + (on ? '' : ' off') + (popKey === r.id + ':' + p.id ? ' pop' : '') +
+          '" data-act="toggle" data-id="' + p.id + '" aria-pressed="' + on + '">' +
+          '<span class="ck" aria-hidden="true">✓</span><span class="nm">' + esc(p.name) + '</span></button>';
+      }).join('');
+      return '<div class="card round' + (popKey === 'r' + r.id ? ' fresh' : '') + '" data-rid="' + r.id + '">' +
+        '<div class="rhead">' +
+          '<span class="rbadge num">' + (i+1) + '차</span>' +
+          '<input class="field rname" type="text" maxlength="20" value="' + esc(r.name) + '" placeholder="' + esc(PLACEHOLDERS[i] || ((i+1) + '차')) + '" aria-label="' + (i+1) + '차 이름" autocomplete="off" enterkeyhint="next">' +
+          '<button type="button" class="iconbtn" data-act="rm-round" aria-label="' + (i+1) + '차 지우기">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<label class="amount"><input class="field ramt num" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" value="' + (r.amount ? fmt(r.amount) : '') + '" aria-label="' + (i+1) + '차 금액"><span class="won">원</span></label>' +
+        (state.people.length ?
+          '<div class="mhead"><span class="lbl">낀 사람 <b class="num">' + mem.length + '</b>/' + state.people.length + '명</span>' +
+          '<button type="button" class="linkbtn" data-act="toggle-all">' + (allOn ? '모두 끄기' : '모두 켜기') + '</button></div>' +
+          '<div class="chips">' + chips + '</div>'
+        : '') +
+        '<p class="rhint ' + hint.cls + '">' + hint.html + '</p>' +
+      '</div>';
+    }).join('');
+    $('#rcount').textContent = state.rounds.length ? state.rounds.length + '개' : '';
+  }
+
+  function updateRoundHint(rid){
+    var r = state.rounds.find(function(x){ return x.id === rid; });
+    var el = document.querySelector('[data-rid="' + rid + '"] .rhint');
+    if(!r || !el) return;
+    var h = roundHintHTML(r);
+    el.className = 'rhint ' + h.cls;
+    el.innerHTML = h.html;
+  }
+
+  var lastCalc = null;
+  function renderResults(){
+    var c = compute();
+    lastCalc = c;
+    var body = $('#resBody');
+    var btn = $('#copyBtn');
+    var note = $('#copyNote');
+
+    if(!c.ok){
+      body.innerHTML = '<ul class="hints">' + c.issues.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
+      btn.disabled = true;
+      note.textContent = '위 안내대로 채우면 바로 계산돼요';
+      return;
+    }
+
+    var html = '';
+    if(c.issues.length){
+      html += '<ul class="hints pending">' + c.issues.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
+    }
+    html += '<div class="total"><div><div class="l">총액</div><div class="v num">' + fmt(c.grand) + '<small>원</small></div></div>' +
+      '<div class="meta num">' + c.valid.length + '개 차수 · ' + c.rows.length + '명</div></div>';
+    html += '<ul class="rows">' + c.rows.map(function(row){
+      var parts = row.parts.length ? row.parts.map(function(pt){ return esc(partText(pt)); }).join(' · ') : '낀 차수 없음';
+      return '<li class="row">' +
+        '<div class="who">' + (row.isT ? '<span class="crown" aria-hidden="true">👑</span>' : '') +
+          '<span class="nm">' + esc(row.person.name) + '</span>' + (row.isT ? '<span class="tag">총무</span>' : '') + '</div>' +
+        '<div class="pay num' + (row.total ? '' : ' zero') + '">' + fmt(row.total) + '<small>원</small></div>' +
+        '<div class="parts num">' + parts + '</div>' +
+      '</li>';
+    }).join('') + '</ul>';
+    var same = c.sum === c.grand;
+    html += '<div class="check num' + (same ? '' : ' bad') + '"><span>' + (same ? '✓' : '⚠') + '</span><span>총액 ' + fmt(c.grand) + '원 ' + (same ? '=' : '≠') +
+      ' 각자 낼 돈 합계 ' + fmt(c.sum) + '원' + (c.remTotal ? ' (끝전 ' + fmt(c.remTotal) + '원 총무 포함)' : '') + '</span></div>';
+    body.innerHTML = html;
+
+    var ready = !c.issues.length && same;
+    btn.disabled = !ready;
+    if(!copyTimer) note.textContent = ready ? '단톡방에 바로 붙여 넣으면 돼요' : '빈 차수를 채우거나 지우면 복사할 수 있어요';
+  }
+
+  function renderAll(){
+    ensureTreasurer();
+    renderPeople();
+    renderRounds();
+    renderResults();
+    popKey = null;
+  }
+
+  /* ---------- 정산 문구 ---------- */
+  function buildText(c){
+    var tp = personById(state.treasurer);
+    var lines = [];
+    lines.push('💸 N빵 정산 — 총 ' + fmt(c.grand) + '원');
+    lines.push('');
+    lines.push('[차수별]');
+    c.valid.forEach(function(v){
+      lines.push('· ' + v.label + ' ' + fmt(v.r.amount) + '원 (' + v.n + '명, 1인 ' + fmt(v.share) + '원)');
+    });
+    lines.push('');
+    lines.push('[각자 낼 돈]');
+    c.rows.forEach(function(row){
+      var extraSum = row.parts.reduce(function(a, pt){ return a + pt.extra; }, 0);
+      var tail = row.isT ? ' 👑총무' + (extraSum ? ', 끝전 ' + fmt(extraSum) + '원 포함' : '') : '';
+      lines.push('· ' + row.person.name + ' ' + fmt(row.total) + '원' + (tail ? ' (' + tail.trim() + ')' : ''));
+    });
+    lines.push('');
+    lines.push('합계 ' + fmt(c.sum) + '원 = 총액 ' + fmt(c.grand) + '원 ✓');
+    if(tp) lines.push('총무 ' + tp.name + '에게 보내 주세요 🙏');
+    return lines.join('\n');
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  var copyTimer = null;
+  function flashCopied(ok){
+    var btn = $('#copyBtn'), note = $('#copyNote');
+    clearTimeout(copyTimer);
+    if(ok){
+      btn.textContent = '복사됨 ✓';
+      btn.classList.add('done', 'pop');
+      note.textContent = '단톡방에 붙여 넣기 하세요';
+    }else{
+      note.textContent = '복사를 못 했어요. 다시 눌러 주세요';
+    }
+    copyTimer = setTimeout(function(){
+      btn.textContent = '정산 문구 복사';
+      btn.classList.remove('done', 'pop');
+      copyTimer = null;
+      renderResults();
+    }, 1600);
+  }
+
+  $('#copyBtn').addEventListener('click', function(){
+    var c = compute();
+    if(!c.ok || c.issues.length || c.sum !== c.grand) return;
+    var text = buildText(c);
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ flashCopied(true); }, function(){ flashCopied(fallbackCopy(text)); });
+    }else{
+      flashCopied(fallbackCopy(text));
+    }
+  });
+
+  /* ---------- 사람 추가 ---------- */
+  var nameInput = $('#nameInput');
+  function addPeopleFromInput(){
+    var raw = nameInput.value;
+    var names = raw.split(/[,，、\n]+/).map(function(s){ return s.trim().slice(0,12); }).filter(Boolean);
+    if(!names.length) return;
+    var dup = [];
+    var added = null;
+    names.forEach(function(n){
+      var exists = state.people.some(function(p){ return p.name === n; });
+      if(exists){ dup.push(n); return; }
+      var p = { id: uid(), name: n };
+      state.people.push(p);
+      added = p;
+    });
+    nameInput.value = '';
+    if(added){ popKey = 'p' + added.id; save(); renderAll(); }
+    if(dup.length){
+      var sub = $('#peopleSub');
+      sub.classList.add('warn');
+      sub.textContent = '이미 있는 이름이에요: ' + dup.join(', ');
+      nameInput.classList.remove('shake'); void nameInput.offsetWidth; nameInput.classList.add('shake');
+    }
+  }
+  nameInput.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    // 한글 조합 중 Enter: 조합이 끝난 뒤 값을 읽는다(중복 추가는 빈 입력이라 무시됨)
+    if(e.isComposing || e.keyCode === 229) setTimeout(addPeopleFromInput, 0);
+    else addPeopleFromInput();
+  });
+  $('#addPersonBtn').addEventListener('click', function(){
+    addPeopleFromInput();
+    nameInput.focus();
+  });
+
+  /* ---------- 클릭 ---------- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]');
+    if(!b) return;
+    var act = b.dataset.act;
+    var id = b.dataset.id;
+    var card = b.closest('[data-rid]');
+    var r = card ? state.rounds.find(function(x){ return x.id === card.dataset.rid; }) : null;
+
+    switch(act){
+      case 'treasurer':
+        state.treasurer = id; popKey = 'p' + id;
+        break;
+      case 'rm-person':
+        state.people = state.people.filter(function(p){ return p.id !== id; });
+        state.rounds.forEach(function(x){ x.off = x.off.filter(function(o){ return o !== id; }); });
+        break;
+      case 'toggle':
+        if(!r) return;
+        var k = r.off.indexOf(id);
+        if(k === -1) r.off.push(id); else r.off.splice(k, 1);
+        popKey = r.id + ':' + id;
+        break;
+      case 'toggle-all':
+        if(!r) return;
+        r.off = (r.off.length === 0) ? state.people.map(function(p){ return p.id; }) : [];
+        break;
+      case 'rm-round':
+        if(!r) return;
+        if(r.amount && !confirm(roundLabel(r, state.rounds.indexOf(r)) + '를 지울까요?')) return;
+        state.rounds = state.rounds.filter(function(x){ return x !== r; });
+        break;
+      case 'add-round':
+        var nr = newRound();
+        state.rounds.push(nr);
+        popKey = 'r' + nr.id;
+        save(); renderAll();
+        var inp = document.querySelector('[data-rid="' + nr.id + '"] .ramt');
+        if(inp){ inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        return;
+      default: return;
+    }
+    save();
+    renderAll();
+  });
+
+  $('#resetBtn').addEventListener('click', function(){
+    if(!confirm('넣은 사람과 차수를 모두 지우고 처음부터 할까요?')) return;
+    state = fresh();
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    save();
+    nameInput.value = '';
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- 입력 (다시 그리지 않고 상태·결과만 갱신해 포커스 유지) ---------- */
+  function formatAmountField(el){
+    var raw = el.value;
+    var caret = el.selectionStart == null ? raw.length : el.selectionStart;
+    var digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
+    var allDigits = raw.replace(/\D/g, '');
+    var lead = allDigits.length - allDigits.replace(/^0+/, '').length;   // 맨 앞 0 제거
+    var digits = allDigits.replace(/^0+/, '').slice(0, MAX_DIGITS);
+    digitsBefore = Math.max(0, Math.min(digits.length, digitsBefore - lead));
+    var out = digits ? fmt(digits) : '';
+    el.value = out;
+    var pos = 0, seen = 0;
+    while(pos < out.length && seen < digitsBefore){ if(/\d/.test(out[pos])) seen++; pos++; }
+    try{ if(document.activeElement === el) el.setSelectionRange(pos, pos); }catch(e){}
+    return digits ? parseInt(digits, 10) : null;
+  }
+
+  document.addEventListener('input', function(e){
+    var el = e.target;
+    var card = el.closest('[data-rid]');
+    if(!card) return;
+    var r = state.rounds.find(function(x){ return x.id === card.dataset.rid; });
+    if(!r) return;
+    if(el.classList.contains('ramt')){
+      var v = formatAmountField(el);
+      r.amount = (v && v > 0) ? v : null;
+      updateRoundHint(r.id);
+    }else if(el.classList.contains('rname')){
+      r.name = el.value.slice(0, 20);
+    }else return;
+    save();
+    renderResults();
+  });
+
+  // 차수 이름에서 Enter → 금액 칸으로, 금액에서 Enter → 키보드 닫기
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    var el = e.target;
+    if(el.classList && el.classList.contains('rname')){
+      e.preventDefault();
+      var a = el.closest('[data-rid]').querySelector('.ramt');
+      if(a) a.focus();
+    }else if(el.classList && el.classList.contains('ramt')){
+      e.preventDefault(); el.blur();
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

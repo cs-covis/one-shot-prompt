@@ -30,6 +30,7 @@
 
 | 날짜 | 내용 | 영상 | 자료 |
 |---|---|---|---|
+| 2026-12-06 | 클로드 코드 코덱스 비교 안티그래비티까지 N빵 앱 1원도 안 틀렸다 | [쇼츠](https://youtu.be/lLvswI-7FSQ) | [폴더](2026-12-06_coding-agent-pick/) |
 | 2026-12-04 | 제미나이 네온 프롬프트 한 번에 나온 사계절 3D 기차 | [쇼츠](https://youtu.be/MYwpH3d5q_k) | [폴더](2026-12-04_toy-neon-oneshot/) |
 | 2026-11-24 | ai 홈페이지 만들기 손 수정 없이 완성 | [쇼츠](https://youtu.be/D_VE2h0pFto) | [폴더](2026-11-24_toy-homepage-oneshot/) |
 | 2026-11-22 | GPT-6.2 Astra(Codex)에게 프롬프트 한 번으로 시킨 3D 1인칭 슈팅 게임 'NEON HARBOR' — '멋지게' 대신 눈에 보이는 장면을 적은 프롬프트 | [쇼츠](https://youtu.be/frQMnMxUZ-s) | [폴더](2026-11-22_toy-drive-oneshot/) |

@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <title>N빵 정산</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg-base: #0B1120;
+      --bg-glow: rgba(30, 58, 138, 0.28);
+      --surface: #131D33;
+      --surface-elevated: #1A2742;
+      --surface-input: #0F182B;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --gold: #FBBF24;
+      --gold-soft: rgba(251, 191, 36, 0.13);
+      --gold-border: rgba(251, 191, 36, 0.42);
+
+      --blue: #60A5FA;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --blue-border: rgba(96, 165, 250, 0.45);
+
+      --mint: #34D399;
+      --mint-soft: rgba(52, 211, 153, 0.13);
+      --mint-border: rgba(52, 211, 153, 0.35);
+
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.32);
+
+      --radius-card: 20px;
+      --radius-input: 14px;
+      --radius-pill: 999px;
+      --shadow-card: 0 12px 30px -10px rgba(2, 6, 23, 0.6), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 100% 420px at 50% -120px, var(--bg-glow), transparent 72%),
+        var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.45;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 2px 2px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .btn-reset {
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(19, 29, 51, 0.85);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-reset:active {
+      transform: scale(0.95);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 18px 16px;
+      width: 100%;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* People Input */
+    .add-person-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border);
+      background: var(--surface-input);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:focus {
+      border-color: var(--blue-border);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    .btn-add {
+      flex-shrink: 0;
+      min-width: 68px;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: #DBEAFE;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.15s ease;
+    }
+
+    .btn-add:active {
+      transform: scale(0.95);
+    }
+
+    .inline-msg {
+      margin: 8px 2px 0;
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 0;
+      display: none;
+    }
+
+    .inline-msg.show {
+      display: block;
+    }
+
+    .hint-text {
+      margin: 12px 2px 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip-list:empty {
+      display: none;
+    }
+
+    .person-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      max-width: 100%;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      overflow: hidden;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .person-chip.is-treasurer {
+      border-color: var(--gold-border);
+      background: var(--gold-soft);
+    }
+
+    .person-chip-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      min-width: 0;
+      padding: 0 8px 0 14px;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .person-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 160px;
+    }
+
+    .crown-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--gold);
+    }
+
+    .treasurer-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .person-chip-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .person-chip-del:hover {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .person-chip-del:active {
+      color: var(--danger);
+    }
+
+    /* Chip bounce animation */
+    @keyframes chipPop {
+      0%   { transform: scale(1); }
+      38%  { transform: scale(0.92); }
+      74%  { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .pop {
+      animation: chipPop 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Rounds Section */
+    .rounds-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rounds-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .rounds-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .round-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .round-card.has-warning {
+      border-color: var(--danger-border);
+    }
+
+    .round-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .round-badge {
+      flex-shrink: 0;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .round-name-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: rgba(15, 24, 43, 0.65);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .round-name-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .round-name-input:focus {
+      background: var(--surface-input);
+      border-color: var(--blue-border);
+    }
+
+    .btn-icon-del {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
+    }
+
+    .btn-icon-del:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn-icon-del:active {
+      transform: scale(0.92);
+    }
+
+    /* Amount field */
+    .amount-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .amount-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      padding: 0 2px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .per-person-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: right;
+      min-width: 0;
+    }
+
+    .per-person-hint.warn {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .amount-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .amount-input {
+      width: 100%;
+      min-width: 0;
+      height: 52px;
+      padding: 0 42px 0 16px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border);
+      background: var(--surface-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align: right;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .amount-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .amount-input:focus {
+      border-color: var(--blue-border);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    .amount-unit {
+      position: absolute;
+      right: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    /* Round Participants */
+    .participants-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .participants-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .participants-count {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .participants-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-chip {
+      min-height: 44px;
+      max-width: 100%;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(15, 24, 43, 0.6);
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+
+    .toggle-chip:active {
+      transform: scale(0.93);
+    }
+
+    .toggle-chip.active {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: #EFF6FF;
+    }
+
+    .toggle-chip-check {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.35;
+      transition: opacity 0.15s ease;
+    }
+
+    .toggle-chip.active .toggle-chip-check {
+      opacity: 1;
+      color: var(--blue);
+    }
+
+    .toggle-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 145px;
+    }
+
+    .empty-inline {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 24, 43, 0.55);
+      border: 1px dashed var(--border);
+    }
+
+    /* Add Round Button */
+    .btn-add-round {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(19, 29, 51, 0.55);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .btn-add-round:hover {
+      border-color: var(--blue-border);
+      color: var(--text-primary);
+      background: rgba(26, 39, 66, 0.7);
+    }
+
+    .btn-add-round:active {
+      transform: scale(0.98);
+    }
+
+    /* Result Section */
+    .result-card {
+      background: linear-gradient(180deg, #16223C 0%, #121B30 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-total-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .result-empty {
+      padding: 20px 14px;
+      text-align: center;
+      border-radius: 14px;
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px dashed var(--border);
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .result-warning {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #FECACA;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .result-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-row:first-child {
+      padding-top: 4px;
+    }
+
+    .result-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 4px;
+    }
+
+    .result-person {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .result-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .result-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-breakdown {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .result-amount {
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
+    }
+
+    .result-amount.is-zero {
+      color: var(--text-muted);
+      text-shadow: none;
+      font-weight: 700;
+    }
+
+    .result-amount-unit {
+      font-size: 14px;
+      font-weight: 600;
+      margin-left: 1px;
+      opacity: 0.9;
+    }
+
+    /* Verification line */
+    .verify-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      color: #A7F3D0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .verify-bar.is-partial {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .verify-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--mint);
+    }
+
+    /* Copy Button */
+    .btn-copy {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 18px;
+      border-radius: 15px;
+      border: 1px solid var(--gold-border);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0.12) 100%);
+      color: #FEF3C7;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.15s ease;
+    }
+
+    .btn-copy:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.27) 0%, rgba(251, 191, 36, 0.16) 100%);
+    }
+
+    .btn-copy:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-copy:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      border-color: var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+    }
+
+    .btn-copy.copied {
+      border-color: var(--mint-border);
+      background: var(--mint-soft);
+      color: #A7F3D0;
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 20px 18px 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      margin: 8px 0 18px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.14s ease;
+    }
+
+    .modal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .modal-btn-cancel {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+    }
+
+    .modal-btn-confirm {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #FECACA;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <h1 class="brand-title"><span class="brand-dot" aria-hidden="true"></span>N빵 정산</h1>
+        <p class="brand-sub">차수별 낀 사람만 골라 10원 단위 깔끔 정산</p>
+      </div>
+      <button type="button" id="resetBtn" class="btn-reset" aria-label="처음부터 다시 입력">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        처음부터
+      </button>
+    </header>
+
+    <!-- 1. 사람 -->
+    <section class="card" aria-labelledby="peopleHeading">
+      <div class="section-head">
+        <h2 id="peopleHeading" class="section-title">
+          <span class="section-step">1</span>
+          함께한 사람
+        </h2>
+        <span id="peopleCount" class="section-meta num">0명</span>
+      </div>
+
+      <form id="addPersonForm" class="add-person-form" novalidate>
+        <label for="personInput" class="sr-only">사람 이름</label>
+        <input
+          type="text"
+          id="personInput"
+          class="text-input"
+          placeholder="이름 입력 (예: 민수)"
+          maxlength="16"
+          autocomplete="off"
+          enterkeyhint="done"
+        />
+        <button type="submit" class="btn-add">추가</button>
+      </form>
+      <p id="personError" class="inline-msg" role="alert"></p>
+
+      <div id="peopleChips" class="chip-list" aria-live="polite"></div>
+      <p id="peopleHint" class="hint-text"></p>
+    </section>
+
+    <!-- 2. 차수 -->
+    <section class="rounds-section" aria-labelledby="roundsHeading">
+      <div class="rounds-header-row">
+        <h2 id="roundsHeading" class="section-title">
+          <span class="section-step">2</span>
+          차수별 금액
+        </h2>
+        <span id="roundsCount" class="section-meta num">1개 차수</span>
+      </div>
+
+      <div id="roundsList" class="rounds-list"></div>
+
+      <button type="button" id="addRoundBtn" class="btn-add-round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+        차수 추가
+      </button>
+    </section>
+
+    <!-- 3. 결과 -->
+    <section class="result-card" aria-labelledby="resultHeading" aria-live="polite">
+      <div class="section-head" style="margin-bottom: 0;">
+        <h2 id="resultHeading" class="section-title">
+          <span class="section-step">3</span>
+          정산 결과
+        </h2>
+        <span id="resultTotalPill" class="result-total-pill num"></span>
+      </div>
+
+      <div id="resultBody" class="result-body"></div>
+
+      <button type="button" id="copyBtn" class="btn-copy" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>정산 문구 복사</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- 초기화 확인 모달 -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">처음부터 다시 할까요?</h3>
+      <p class="modal-desc">넣어둔 사람과 차수 금액이 모두 지워집니다.</p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancel" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="modalConfirm" class="modal-btn modal-btn-confirm">지우기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'nbbang_settlement_v1';
+      const MAX_AMOUNT = 999999999999; // 1조 미만 안전 정수
+      const ROUND_PLACEHOLDERS = ['1차 고깃집', '2차 술집', '3차 노래방', '4차 해장국'];
+
+      const CROWN_SVG =
+        '<svg class="crown-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+        '<path d="M3 18h18v2H3v-2Zm0-2L1.5 7.5 7.5 11 12 4l4.5 7 6-3.5L21 16H3Z"/>' +
+        '</svg>';
+
+      const CHECK_SVG =
+        '<svg class="toggle-chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="20 6 9 17 4 12"></polyline>' +
+        '</svg>';
+
+      const X_SVG =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
+        '<path d="M18 6 6 18M6 6l12 12"></path>' +
+        '</svg>';
+
+      const TRASH_SVG =
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M3 6h18"></path>' +
+        '<path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>' +
+        '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>' +
+        '</svg>';
+
+      const COPY_ICON_SVG =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="9" y="9" width="13" height="13" rx="2"></rect>' +
+        '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
+        '</svg>';
+
+      const COPIED_ICON_SVG =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="20 6 9 17 4 12"></polyline>' +
+        '</svg>';
+
+      const VERIFY_ICON_SVG =
+        '<svg class="verify-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="10"></circle>' +
+        '<polyline points="16 9 10.5 14.5 8 12"></polyline>' +
+        '</svg>';
+
+      function createId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function createDefaultState() {
+        return {
+          people: [],
+          treasurerId: null,
+          rounds: [
+            {
+              id: createId('r'),
+              name: '',
+              amount: 0,
+              excludedIds: []
+            }
+          ]
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseAmount(raw) {
+        if (typeof raw === 'number') {
+          if (!Number.isFinite(raw) || raw < 0) return 0;
+          return Math.min(Math.floor(raw), MAX_AMOUNT);
+        }
+        const digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return 0;
+        const parsed = parseInt(digits, 10);
+        if (!Number.isFinite(parsed) || parsed < 0) return 0;
+        return Math.min(parsed, MAX_AMOUNT);
+      }
+
+      function formatWon(num) {
+        const safe = Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
+        return safe.toLocaleString('ko-KR');
+      }
+
+      function getRoundLabel(round, index) {
+        const trimmed = (round.name || '').trim();
+        if (!trimmed) return (index + 1) + '차';
+        if (/^\d+\s*차/.test(trimmed)) return trimmed;
+        return (index + 1) + '차 ' + trimmed;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return createDefaultState();
+
+          const people = Array.isArray(data.people)
+            ? data.people
+                .filter(function (p) {
+                  return p && typeof p.id === 'string' && typeof p.name === 'string' && p.name.trim();
+                })
+                .map(function (p) {
+                  return { id: p.id, name: p.name.trim().slice(0, 16) };
+                })
+            : [];
+
+          const validPeopleIds = new Set(people.map(function (p) { return p.id; }));
+
+          let treasurerId =
+            typeof data.treasurerId === 'string' && validPeopleIds.has(data.treasurerId)
+              ? data.treasurerId
+              : people.length > 0
+                ? people[0].id
+                : null;
+
+          const rounds = Array.isArray(data.rounds)
+            ? data.rounds
+                .filter(function (r) {
+                  return r && typeof r.id === 'string';
+                })
+                .map(function (r) {
+                  const excluded = Array.isArray(r.excludedIds)
+                    ? r.excludedIds.filter(function (id) { return validPeopleIds.has(id); })
+                    : [];
+                  return {
+                    id: r.id,
+                    name: typeof r.name === 'string' ? r.name.slice(0, 24) : '',
+                    amount: parseAmount(r.amount),
+                    excludedIds: excluded
+                  };
+                })
+            : [];
+
+          return {
+            people: people,
+            treasurerId: treasurerId,
+            rounds: rounds
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // 프라이빗 모드 등 저장 불가 환경 무시
+        }
+      }
+
+      function ensureTreasurer() {
+        if (state.people.length === 0) {
+          state.treasurerId = null;
+          return;
+        }
+        const exists = state.people.some(function (p) { return p.id === state.treasurerId; });
+        if (!exists) {
+          state.treasurerId = state.people[0].id;
+        }
+      }
+
+      function escapeAttr(val) {
+        if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+          return CSS.escape(val);
+        }
+        return String(val).replace(/["\\]/g, '\\$&');
+      }
+
+      function triggerPop(el) {
+        if (!el) return;
+        el.classList.remove('pop');
+        void el.offsetWidth;
+        el.classList.add('pop');
+      }
+
+      // 핵심 정산 계산 (정수 연산, 10원 단위 내림, 끝전은 총무 부담)
+      function calculateSettlement() {
+        ensureTreasurer();
+
+        const people = state.people;
+        const treasurerId = state.treasurerId;
+        const treasurer = people.find(function (p) { return p.id === treasurerId; }) || null;
+
+        const personMap = new Map();
+        people.forEach(function (p) {
+          personMap.set(p.id, {
+            id: p.id,
+            name: p.name,
+            isTreasurer: p.id === treasurerId,
+            total: 0,
+            parts: [],
+            remainderTotal: 0,
+            remainderDetails: []
+          });
+        });
+
+        let totalEnteredAmount = 0;
+        let totalAssignedAmount = 0;
+        const unassignedRounds = [];
+        const activeRounds = [];
+
+        state.rounds.forEach(function (round, index) {
+          const amount = parseAmount(round.amount);
+          const label = getRoundLabel(round, index);
+          const excludedSet = new Set(round.excludedIds || []);
+          const participants = people.filter(function (p) { return !excludedSet.has(p.id); });
+
+          if (amount <= 0) return;
+
+          totalEnteredAmount += amount;
+
+          if (participants.length === 0) {
+            unassignedRounds.push({
+              id: round.id,
+              label: label,
+              amount: amount
+            });
+            return;
+          }
+
+          const count = participants.length;
+          // 10원 단위 내림: floor(amount / (10 * count)) * 10
+          const share = Math.floor(amount / (10 * count)) * 10;
+          const remainder = amount - share * count;
+
+          totalAssignedAmount += amount;
+          activeRounds.push({
+            id: round.id,
+            label: label,
+            amount: amount,
+            count: count,
+            share: share,
+            remainder: remainder
+          });
+
+          participants.forEach(function (p) {
+            const entry = personMap.get(p.id);
+            if (!entry) return;
+            entry.total += share;
+            entry.parts.push({
+              roundId: round.id,
+              label: label,
+              share: share
+            });
+          });
+
+          // 끝전은 총무가 해당 차수에 안 꼈더라도 무조건 총무 부담
+          if (remainder > 0 && treasurer) {
+            const tEntry = personMap.get(treasurer.id);
+            if (tEntry) {
+              tEntry.total += remainder;
+              tEntry.remainderTotal += remainder;
+              tEntry.remainderDetails.push({
+                roundId: round.id,
+                label: label,
+                remainder: remainder
+              });
+            }
+          }
+        });
+
+        const results = people.map(function (p) { return personMap.get(p.id); });
+        const sumOfShares = results.reduce(function (acc, item) { return acc + item.total; }, 0);
+
+        return {
+          peopleCount: people.length,
+          roundsCount: state.rounds.length,
+          treasurer: treasurer,
+          totalEnteredAmount: totalEnteredAmount,
+          totalAssignedAmount: totalAssignedAmount,
+          sumOfShares: sumOfShares,
+          isExactMatch: sumOfShares === totalAssignedAmount && unassignedRounds.length === 0,
+          activeRounds: activeRounds,
+          unassignedRounds: unassignedRounds,
+          results: results
+        };
+      }
+
+      // DOM 참조
+      const els = {
+        addPersonForm: document.getElementById('addPersonForm'),
+        personInput: document.getElementById('personInput'),
+        personError: document.getElementById('personError'),
+        peopleCount: document.getElementById('peopleCount'),
+        peopleChips: document.getElementById('peopleChips'),
+        peopleHint: document.getElementById('peopleHint'),
+        roundsCount: document.getElementById('roundsCount'),
+        roundsList: document.getElementById('roundsList'),
+        addRoundBtn: document.getElementById('addRoundBtn'),
+        resultTotalPill: document.getElementById('resultTotalPill'),
+        resultBody: document.getElementById('resultBody'),
+        copyBtn: document.getElementById('copyBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        resetModal: document.getElementById('resetModal'),
+        modalCancel: document.getElementById('modalCancel'),
+        modalConfirm: document.getElementById('modalConfirm')
+      };
+
+      let state = loadState();
+      ensureTreasurer();
+      let copyTimer = null;
+
+      function showPersonError(msg) {
+        if (!msg) {
+          els.personError.textContent = '';
+          els.personError.classList.remove('show');
+          return;
+        }
+        els.personError.textContent = msg;
+        els.personError.classList.add('show');
+      }
+
+      // 1. 사람 렌더링
+      function renderPeople(popPersonId) {
+        ensureTreasurer();
+        const count = state.people.length;
+        els.peopleCount.textContent = count + '명';
+
+        if (count === 0) {
+          els.peopleChips.innerHTML = '';
+          els.peopleHint.textContent = '이름을 추가하고, 총무가 될 사람의 칩을 눌러주세요.';
+          return;
+        }
+
+        els.peopleChips.innerHTML = state.people
+          .map(function (person) {
+            const isT = person.id === state.treasurerId;
+            return (
+              '<div class="person-chip' + (isT ? ' is-treasurer' : '') + '" data-person-id="' + escapeHtml(person.id) + '">' +
+                '<button type="button" class="person-chip-main" data-action="set-treasurer" data-person-id="' + escapeHtml(person.id) + '" aria-pressed="' + (isT ? 'true' : 'false') + '" aria-label="' + escapeHtml(person.name) + (isT ? ' (현재 총무)' : ' 총무로 지정') + '">' +
+                  (isT ? CROWN_SVG : '') +
+                  '<span class="person-chip-name">' + escapeHtml(person.name) + '</span>' +
+                  (isT ? '<span class="treasurer-tag">총무</span>' : '') +
+                '</button>' +
+                '<button type="button" class="person-chip-del" data-action="remove-person" data-person-id="' + escapeHtml(person.id) + '" aria-label="' + escapeHtml(person.name) + ' 삭제">' +
+                  X_SVG +
+                '</button>' +
+              '</div>'
+            );
+          })
+          .join('');
+
+        els.peopleHint.textContent = '다른 칩을 누르면 총무가 바뀌어요. 끝전은 총무가 부담해요.';
+
+        if (popPersonId) {
+          const chip = els.peopleChips.querySelector('[data-person-id="' + escapeAttr(popPersonId) + '"]');
+          triggerPop(chip);
+        }
+      }
+
+      // 차수 카드 내부 메타 정보(1인당 미리보기, 참여자 수, 경고 테두리)만 부분 업데이트
+      function getRoundMetaInfo(round) {
+        const amount = parseAmount(round.amount);
+        const excludedSet = new Set(round.excludedIds || []);
+        const activeCount = state.people.filter(function (p) { return !excludedSet.has(p.id); }).length;
+        const totalPeople = state.people.length;
+
+        let hintText = '';
+        let isWarn = false;
+
+        if (amount > 0) {
+          if (totalPeople === 0) {
+            hintText = '사람을 추가해 주세요';
+          } else if (activeCount === 0) {
+            hintText = '낀 사람을 1명 이상 켜 주세요';
+            isWarn = true;
+          } else {
+            const share = Math.floor(amount / (10 * activeCount)) * 10;
+            const remainder = amount - share * activeCount;
+            hintText = '1인 ' + formatWon(share) + '원' + (remainder > 0 ? ' · 끝전 ' + formatWon(remainder) + '원' : '');
+          }
+        }
+
+        return {
+          activeCount: activeCount,
+          totalPeople: totalPeople,
+          hintText: hintText,
+          isWarn: isWarn
+        };
+      }
+
+      function updateRoundCardDynamicUI(roundId) {
+        const round = state.rounds.find(function (r) { return r.id === roundId; });
+        if (!round) return;
+        const card = els.roundsList.querySelector('[data-round-id="' + escapeAttr(roundId) + '"]');
+        if (!card) return;
+
+        const meta = getRoundMetaInfo(round);
+        card.classList.toggle('has-warning', meta.isWarn);
+
+        const hintEl = card.querySelector('.per-person-hint');
+        if (hintEl) {
+          hintEl.textContent = meta.hintText;
+          hintEl.classList.toggle('warn', meta.isWarn);
+        }
+
+        const countEl = card.querySelector('.participants-count');
+        if (countEl) {
+          countEl.textContent = meta.totalPeople > 0 ? meta.activeCount + '/' + meta.totalPeople + '명' : '0명';
+        }
+      }
+
+      // 2. 차수 목록 전체 렌더링 (차수 추가/삭제, 사람 변경 시)
+      function renderRounds() {
+        els.roundsCount.textContent = state.rounds.length + '개 차수';
+
+        if (state.rounds.length === 0) {
+          els.roundsList.innerHTML =
+            '<div class="empty-inline" style="text-align:center; padding: 18px 14px;">차수가 없어요. 아래 <strong>차수 추가</strong> 버튼으로 1차를 만들어 보세요.</div>';
+          return;
+        }
+
+        els.roundsList.innerHTML = state.rounds
+          .map(function (round, index) {
+            const placeholder = ROUND_PLACEHOLDERS[index] || (index + 1) + '차 장소';
+            const meta = getRoundMetaInfo(round);
+            const excludedSet = new Set(round.excludedIds || []);
+            const formattedAmount = round.amount > 0 ? formatWon(round.amount) : '';
+
+            let participantsHtml = '';
+            if (state.people.length === 0) {
+              participantsHtml = '<div class="empty-inline">위에서 사람을 추가하면 여기서 낀 사람을 고를 수 있어요.</div>';
+            } else {
+              participantsHtml =
+                '<div class="participants-chips">' +
+                state.people
+                  .map(function (person) {
+                    const isActive = !excludedSet.has(person.id);
+                    const isT = person.id === state.treasurerId;
+                    return (
+                      '<button type="button" class="toggle-chip' + (isActive ? ' active' : '') + '" ' +
+                        'data-action="toggle-participant" data-round-id="' + escapeHtml(round.id) + '" data-person-id="' + escapeHtml(person.id) + '" ' +
+                        'aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
+                        CHECK_SVG +
+                        (isT ? CROWN_SVG : '') +
+                        '<span class="toggle-chip-name">' + escapeHtml(person.name) + '</span>' +
+                      '</button>'
+                    );
+                  })
+                  .join('') +
+                '</div>';
+            }
+
+            return (
+              '<article class="round-card' + (meta.isWarn ? ' has-warning' : '') + '" data-round-id="' + escapeHtml(round.id) + '">' +
+                '<div class="round-top">' +
+                  '<span class="round-badge num">' + (index + 1) + '차</span>' +
+                  '<input type="text" class="round-name-input" data-field="round-name" data-round-id="' + escapeHtml(round.id) + '" ' +
+                    'value="' + escapeHtml(round.name) + '" placeholder="' + escapeHtml(placeholder) + '" maxlength="24" autocomplete="off" aria-label="' + (index + 1) + '차 이름" />' +
+                  '<button type="button" class="btn-icon-del" data-action="remove-round" data-round-id="' + escapeHtml(round.id) + '" aria-label="' + (index + 1) + '차 삭제">' +
+                    TRASH_SVG +
+                  '</button>' +
+                '</div>' +
+
+                '<div class="amount-block">' +
+                  '<div class="amount-label-row">' +
+                    '<label class="field-label" for="amt_' + escapeHtml(round.id) + '">금액</label>' +
+                    '<span class="per-person-hint num' + (meta.isWarn ? ' warn' : '') + '">' + escapeHtml(meta.hintText) + '</span>' +
+                  '</div>' +
+                  '<div class="amount-wrap">' +
+                    '<input type="text" inputmode="numeric" pattern="[0-9,]*" id="amt_' + escapeHtml(round.id) + '" class="amount-input num" ' +
+                      'data-field="round-amount" data-round-id="' + escapeHtml(round.id) + '" ' +
+                      'value="' + formattedAmount + '" placeholder="0" autocomplete="off" />' +
+                    '<span class="amount-unit">원</span>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="participants-block">' +
+                  '<div class="participants-head">' +
+                    '<span class="field-label">낀 사람</span>' +
+                    '<span class="participants-count num">' + (meta.totalPeople > 0 ? meta.activeCount + '/' + meta.totalPeople + '명' : '0명') + '</span>' +
+                  '</div>' +
+                  participantsHtml +
+                '</div>' +
+              '</article>'
+            );
+          })
+          .join('');
+      }
+
+      // 3. 결과 렌더링
+      function renderResult() {
+        const calc = calculateSettlement();
+
+        if (calc.totalEnteredAmount > 0) {
+          els.resultTotalPill.textContent = '총 ' + formatWon(calc.totalEnteredAmount) + '원';
+        } else {
+          els.resultTotalPill.textContent = '';
+        }
+
+        // 빈 상태 안내 (NaN, Infinity, undefined 절대 출력 방지)
+        if (calc.peopleCount === 0) {
+          els.resultBody.innerHTML =
+            '<div class="result-empty">함께한 사람 이름을 먼저 넣어 주세요.</div>';
+          els.copyBtn.disabled = true;
+          return;
+        }
+
+        if (calc.roundsCount === 0) {
+          els.resultBody.innerHTML =
+            '<div class="result-empty">차수를 추가하고 금액을 넣어 주세요.</div>';
+          els.copyBtn.disabled = true;
+          return;
+        }
+
+        if (calc.totalEnteredAmount === 0) {
+          els.resultBody.innerHTML =
+            '<div class="result-empty">차수에 금액을 넣으면 각자 낼 돈이 바로 계산돼요.</div>';
+          els.copyBtn.disabled = true;
+          return;
+        }
+
+        let html = '';
+
+        if (calc.unassignedRounds.length > 0) {
+          const warnItems = calc.unassignedRounds
+            .map(function (u) {
+              return escapeHtml(u.label) + ' (' + formatWon(u.amount) + '원)';
+            })
+            .join(', ');
+          html +=
+            '<div class="result-warning">' +
+              warnItems + '에 낀 사람이 없어요. 낀 사람을 1명 이상 켜 주세요.' +
+            '</div>';
+        }
+
+        if (calc.activeRounds.length > 0) {
+          html += '<div class="result-list">';
+          calc.results.forEach(function (item) {
+            const detailChunks = item.parts.map(function (part) {
+              return escapeHtml(part.label) + ' <span class="num">' + formatWon(part.share) + '</span>';
+            });
+
+            if (item.remainderTotal > 0) {
+              detailChunks.push('끝전 <span class="num">+' + formatWon(item.remainderTotal) + '</span>');
+            }
+
+            const breakdownHtml =
+              detailChunks.length > 0
+                ? detailChunks.join(' · ')
+                : '참여한 차수 없음';
+
+            html +=
+              '<div class="result-row">' +
+                '<div class="result-person">' +
+                  '<div class="result-name-line">' +
+                    (item.isTreasurer ? CROWN_SVG : '') +
+                    '<span class="result-name">' + escapeHtml(item.name) + '</span>' +
+                    (item.isTreasurer ? '<span class="treasurer-tag">총무</span>' : '') +
+                  '</div>' +
+                  '<div class="result-breakdown">' + breakdownHtml + '</div>' +
+                '</div>' +
+                '<div class="result-amount num' + (item.total === 0 ? ' is-zero' : '') + '">' +
+                  formatWon(item.total) + '<span class="result-amount-unit">원</span>' +
+                '</div>' +
+              '</div>';
+          });
+          html += '</div>';
+        }
+
+        // 맨 아래 총액 = 합계 확인 한 줄
+        if (calc.unassignedRounds.length === 0 && calc.isExactMatch) {
+          html +=
+            '<div class="verify-bar num">' +
+              VERIFY_ICON_SVG +
+              '<span>총액 ' + formatWon(calc.totalEnteredAmount) + '원 = 합계 ' + formatWon(calc.sumOfShares) + '원 (일치)</span>' +
+            '</div>';
+        } else if (calc.activeRounds.length > 0) {
+          html +=
+            '<div class="verify-bar is-partial num">' +
+              '<span>계산된 금액 ' + formatWon(calc.totalAssignedAmount) + '원 = 합계 ' + formatWon(calc.sumOfShares) + '원 (미선택 차수 제외)</span>' +
+            '</div>';
+        }
+
+        els.resultBody.innerHTML = html;
+        els.copyBtn.disabled = !(calc.activeRounds.length > 0 && calc.unassignedRounds.length === 0);
+      }
+
+      // 단톡방 공유용 텍스트 생성
+      function buildShareText() {
+        const calc = calculateSettlement();
+        if (calc.activeRounds.length === 0 || calc.unassignedRounds.length > 0 || !calc.treasurer) {
+          return '';
+        }
+
+        const lines = [];
+        lines.push('[N빵 정산]');
+        lines.push('총무: ' + calc.treasurer.name);
+        lines.push('');
+        lines.push('■ 차수별 금액');
+        calc.activeRounds.forEach(function (r) {
+          lines.push('- ' + r.label + ': ' + formatWon(r.amount) + '원 (' + r.count + '명)');
+        });
+        lines.push('총액: ' + formatWon(calc.totalEnteredAmount) + '원');
+        lines.push('');
+        lines.push('■ 각자 낼 돈');
+        calc.results.forEach(function (item) {
+          const nameTag = item.name + (item.isTreasurer ? '(총무)' : '');
+          const chunks = item.parts.map(function (p) {
+            return p.label + ' ' + formatWon(p.share);
+          });
+          if (item.remainderTotal > 0) {
+            chunks.push('끝전 ' + formatWon(item.remainderTotal));
+          }
+          const detail = chunks.length > 0 ? ' (' + chunks.join(' + ') + ')' : '';
+          lines.push('- ' + nameTag + ': ' + formatWon(item.total) + '원' + detail);
+        });
+        lines.push('');
+        lines.push('※ 10원 단위 내림, 끝전은 총무 부담 (합계 ' + formatWon(calc.sumOfShares) + '원 일치)');
+
+        return lines.join('\n');
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function showCopiedFeedback() {
+        if (copyTimer) clearTimeout(copyTimer);
+        els.copyBtn.classList.add('copied');
+        els.copyBtn.innerHTML = COPIED_ICON_SVG + '<span>복사됨</span>';
+        copyTimer = setTimeout(function () {
+          els.copyBtn.classList.remove('copied');
+          els.copyBtn.innerHTML = COPY_ICON_SVG + '<span>정산 문구 복사</span>';
+        }, 2000);
+      }
+
+      // 이벤트: 사람 추가
+      els.addPersonForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const raw = els.personInput.value.trim();
+        if (!raw) {
+          showPersonError('이름을 입력해 주세요.');
+          els.personInput.focus();
+          return;
+        }
+
+        const name = raw.slice(0, 16);
+        const dup = state.people.some(function (p) { return p.name === name; });
+        if (dup) {
+          showPersonError('이미 추가된 이름이에요.');
+          els.personInput.select();
+          return;
+        }
+
+        if (copyTimer) {
+          clearTimeout(copyTimer);
+          copyTimer = null;
+        }
+        els.copyBtn.classList.remove('copied');
+        els.copyBtn.innerHTML = COPY_ICON_SVG + '<span>정산 문구 복사</span>';
+        showPersonError('');
+        const newPerson = { id: createId('p'), name: name };
+        state.people.push(newPerson);
+        if (!state.treasurerId) {
+          state.treasurerId = newPerson.id;
+        }
+
+        els.personInput.value = '';
+        saveState();
+        renderPeople(newPerson.id);
+        renderRounds();
+        renderResult();
+        els.personInput.focus();
+      });
+
+      els.personInput.addEventListener('input', function () {
+        if (els.personError.classList.contains('show')) {
+          if (copyTimer) {
+          clearTimeout(copyTimer);
+          copyTimer = null;
+        }
+        els.copyBtn.classList.remove('copied');
+        els.copyBtn.innerHTML = COPY_ICON_SVG + '<span>정산 문구 복사</span>';
+        showPersonError('');
+        }
+      });
+
+      // 이벤트: 사람 칩 클릭 (총무 지정 / 삭제)
+      els.peopleChips.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const personId = btn.dataset.personId;
+
+        if (action === 'set-treasurer') {
+          state.treasurerId = personId;
+          saveState();
+          renderPeople(personId);
+          renderRounds();
+          renderResult();
+        } else if (action === 'remove-person') {
+          state.people = state.people.filter(function (p) { return p.id !== personId; });
+          state.rounds.forEach(function (r) {
+            r.excludedIds = (r.excludedIds || []).filter(function (id) { return id !== personId; });
+          });
+          ensureTreasurer();
+          saveState();
+          renderPeople();
+          renderRounds();
+          renderResult();
+        }
+      });
+
+      // 이벤트: 차수 추가
+      els.addRoundBtn.addEventListener('click', function () {
+        const newRound = {
+          id: createId('r'),
+          name: '',
+          amount: 0,
+          excludedIds: []
+        };
+        state.rounds.push(newRound);
+        saveState();
+        renderRounds();
+        renderResult();
+
+        const newCard = els.roundsList.querySelector('[data-round-id="' + escapeAttr(newRound.id) + '"]');
+        if (newCard) {
+          newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const nameInput = newCard.querySelector('.round-name-input');
+          if (nameInput) nameInput.focus();
+        }
+      });
+
+      // 이벤트: 차수 내 클릭 (삭제, 참여자 토글)
+      els.roundsList.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const roundId = btn.dataset.roundId;
+
+        if (action === 'remove-round') {
+          state.rounds = state.rounds.filter(function (r) { return r.id !== roundId; });
+          saveState();
+          renderRounds();
+          renderResult();
+        } else if (action === 'toggle-participant') {
+          const personId = btn.dataset.personId;
+          const round = state.rounds.find(function (r) { return r.id === roundId; });
+          if (!round) return;
+
+          const idx = round.excludedIds.indexOf(personId);
+          let nowActive;
+          if (idx >= 0) {
+            round.excludedIds.splice(idx, 1);
+            nowActive = true;
+          } else {
+            round.excludedIds.push(personId);
+            nowActive = false;
+          }
+
+          btn.classList.toggle('active', nowActive);
+          btn.setAttribute('aria-pressed', nowActive ? 'true' : 'false');
+          triggerPop(btn);
+
+          saveState();
+          updateRoundCardDynamicUI(roundId);
+          renderResult();
+        }
+      });
+
+      // 이벤트: 차수 이름 & 금액 입력 (실시간 쉼표 자동 포맷 + 커서 위치 유지)
+      els.roundsList.addEventListener('input', function (e) {
+        const target = e.target;
+        const field = target.dataset.field;
+        const roundId = target.dataset.roundId;
+        if (!field || !roundId) return;
+
+        const round = state.rounds.find(function (r) { return r.id === roundId; });
+        if (!round) return;
+
+        if (field === 'round-name') {
+          round.name = target.value.slice(0, 24);
+          saveState();
+          renderResult();
+        } else if (field === 'round-amount') {
+          const rawValue = target.value;
+          const selStart = target.selectionStart != null ? target.selectionStart : rawValue.length;
+
+          // 커서 왼쪽의 숫자 개수 계산 (쉼표 자동 삽입 시 커서 튐 방지)
+          const digitsBeforeCursor = rawValue.slice(0, selStart).replace(/\D/g, '').length;
+          const amount = parseAmount(rawValue);
+          round.amount = amount;
+
+          const formatted = amount > 0 ? formatWon(amount) : '';
+          if (target.value !== formatted) {
+            target.value = formatted;
+
+            if (formatted.length > 0) {
+              let digitCount = 0;
+              let newPos = 0;
+              for (let i = 0; i < formatted.length; i++) {
+                if (digitCount >= digitsBeforeCursor) break;
+                if (formatted[i] >= '0' && formatted[i] <= '9') {
+                  digitCount++;
+                }
+                newPos = i + 1;
+              }
+              try {
+                target.setSelectionRange(newPos, newPos);
+              } catch (err) {
+                // 일부 모바일 브라우저 예외 무시
+              }
+            }
+          }
+
+          saveState();
+          updateRoundCardDynamicUI(roundId);
+          renderResult();
+        }
+      });
+
+      // 이벤트: 단톡방 문구 복사
+      els.copyBtn.addEventListener('click', function () {
+        const text = buildShareText();
+        if (!text) return;
+        copyTextToClipboard(text).then(function () {
+          showCopiedFeedback();
+        });
+      });
+
+      // 이벤트: 처음부터(초기화) 모달
+      function openResetModal() {
+        els.resetModal.classList.add('open');
+        els.modalCancel.focus();
+      }
+
+      function closeResetModal() {
+        els.resetModal.classList.remove('open');
+      }
+
+      els.resetBtn.addEventListener('click', openResetModal);
+      els.modalCancel.addEventListener('click', closeResetModal);
+      els.resetModal.addEventListener('click', function (e) {
+        if (e.target === els.resetModal) closeResetModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && els.resetModal.classList.contains('open')) {
+          closeResetModal();
+        }
+      });
+
+      els.modalConfirm.addEventListener('click', function () {
+        closeResetModal();
+        state = createDefaultState();
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // 무시
+        }
+        if (copyTimer) {
+          clearTimeout(copyTimer);
+          copyTimer = null;
+        }
+        els.copyBtn.classList.remove('copied');
+        els.copyBtn.innerHTML = COPY_ICON_SVG + '<span>정산 문구 복사</span>';
+        showPersonError('');
+        els.personInput.value = '';
+        renderPeople();
+        renderRounds();
+        renderResult();
+      });
+
+      // 초기 렌더링
+      renderPeople();
+      renderRounds();
+      renderResult();
+    })();
+  </script>
+</body>
+</html>
